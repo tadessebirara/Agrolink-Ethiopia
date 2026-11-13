@@ -1,3 +1,4 @@
+
 class AppDimensions {
   AppDimensions._();
 
