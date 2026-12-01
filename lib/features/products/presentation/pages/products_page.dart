@@ -8,6 +8,7 @@ import '../widgets/product_card.dart';
 import '../widgets/product_category_filter.dart';
 import 'add_product_page.dart';
 import '../../../../shared/widgets/demo_banner.dart';
+import '../../../../shared/widgets/app_empty_state.dart';
 import 'product_details_page.dart';
 
 class ProductsPage extends StatefulWidget {
@@ -207,31 +208,9 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.search_off_outlined,
-              size: 64,
-              color: AppColors.textSecondary.withValues(alpha: 0.6),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No products found',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Try another search term or select a different category.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ),
-      ),
+    return const FarmerEmptyState(
+      title: 'No products found',
+      message: 'Try another search term or select a different category.',
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/agri_images.dart';
+import '../../../../shared/widgets/agri_image.dart';
 import '../../models/farmer_product.dart';
 import '../../models/product_category.dart';
 
@@ -12,6 +14,8 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = _getProductImageUrl(product);
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -21,18 +25,10 @@ class ProductCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.agriculture_outlined,
-                  size: 36,
-                  color: AppColors.primary,
-                ),
+              AgriProductImage(
+                imageUrl: imageUrl,
+                size: 88,
+                borderRadius: BorderRadius.circular(12),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -89,6 +85,36 @@ class ProductCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _getProductImageUrl(FarmerProduct product) {
+    // Use product's own image if available
+    if (product.imageUrl != null && product.imageUrl!.isNotEmpty) {
+      return product.imageUrl!;
+    }
+    // Otherwise use category-appropriate stock image
+    // Use product ID hash for consistent image selection
+    final index = product.id.hashCode.abs();
+    switch (product.category) {
+      case ProductCategory.cereals:
+      case ProductCategory.coffee:
+      case ProductCategory.oilseeds:
+        return AgriImages.getFarmerCrop(index);
+      case ProductCategory.pulses:
+      case ProductCategory.spices:
+      case ProductCategory.honey:
+        return AgriImages.getFarmerSeed(index);
+      case ProductCategory.vegetables:
+        return AgriImages.getFarmerVegetable(index);
+      case ProductCategory.fruits:
+        return AgriImages.getFarmerFruit(index);
+      case ProductCategory.livestock:
+      case ProductCategory.dairy:
+      case ProductCategory.poultry:
+        return AgriImages.getFarmerLivestock(index);
+      default:
+        return AgriImages.getFarmerCrop(index);
+    }
   }
 }
 

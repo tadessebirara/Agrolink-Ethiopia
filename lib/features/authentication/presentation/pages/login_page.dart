@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../features/authentication/data/auth_provider.dart';
+import '../../../../shared/data/demo_users.dart';
+import '../../../../shared/models/user.dart';
+import '../../../../shared/models/user_role.dart';
 import '../widgets/auth_button.dart';
-import '../widgets/auth_header.dart';
+import '../widgets/auth_header.dart'
+    show AuthHeader;
 import '../widgets/auth_text_field.dart';
-import 'signup_page.dart';
+import 'role_selection_page.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _identityController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _isLoading = false;
+  bool _showDemoAccounts = false;
 
   @override
   void dispose() {
@@ -32,26 +39,51 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() => _isLoading = true);
 
-    // Simulated frontend authentication.
-    await Future.delayed(const Duration(milliseconds: 700));
+    final auth = ref.read(authProvider.notifier);
+    await auth.login(_identityController.text.trim(), _passwordController.text);
 
     if (!mounted) return;
 
+    // Check auth state after login
+    final authState = ref.read(authProvider);
+    
     setState(() => _isLoading = false);
 
-    // Dashboard navigation will be connected in app.dart.
-    Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+    if (authState.error != null) {
+      // Show error snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authState.error!),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    if (authState.currentUser != null) {
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+    }
+  }
+
+  void _fillDemoCredentials(User user) {
+    _identityController.text = user.phoneNumber;
+    _passwordController.text = 'password';
+    setState(() => _showDemoAccounts = false);
   }
 
   void _openSignup() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const SignupPage()),
+      MaterialPageRoute(builder: (_) => const RoleSelectionPage()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final demoUsers = DemoUsers.users;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -133,6 +165,32 @@ class _LoginPageState extends State<LoginPage> {
                             isLoading: _isLoading,
                             onPressed: _login,
                           ),
+
+                          const SizedBox(height: 16),
+
+                          // Demo accounts section
+                          OutlinedButton.icon(
+                            onPressed: _isLoading
+                                ? null
+                                : () => setState(() => _showDemoAccounts = !_showDemoAccounts),
+                            icon: Icon(_showDemoAccounts ? Icons.expand_less : Icons.expand_more),
+                            label: const Text('Try Demo Accounts'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+
+                          AnimatedCrossFade(
+                            firstChild: const SizedBox.shrink(),
+                            secondChild: _buildDemoAccountsList(demoUsers),
+                            crossFadeState: _showDemoAccounts
+                                ? CrossFadeState.showSecond
+                                : CrossFadeState.showFirst,
+                            duration: const Duration(milliseconds: 300),
+                          ),
                         ],
                       ),
                     ),
@@ -180,6 +238,107 @@ class _LoginPageState extends State<LoginPage> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDemoAccountsList(List<User> users) {
+    final roles = UserRole.values;
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.science_outlined, color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Demo Accounts (password: "password")',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...roles.map((role) {
+            final roleUsers = users.where((u) => u.role == role).toList();
+            if (roleUsers.isEmpty) return const SizedBox.shrink();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    role.label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: role.color,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                ...roleUsers.take(2).map((user) => _buildDemoUserTile(user)),
+                const SizedBox(height: 8),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDemoUserTile(User user) {
+    return InkWell(
+      onTap: _isLoading ? null : () => _fillDemoCredentials(user),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.only(bottom: 4),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: user.role.lightColor,
+              child: Icon(user.role.icon, size: 18, color: user.role.color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.fullName,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                  ),
+                  Text(
+                    user.phoneNumber,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+          ],
         ),
       ),
     );
