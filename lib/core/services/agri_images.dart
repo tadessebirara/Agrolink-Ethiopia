@@ -2,7 +2,7 @@
 // Provides curated free agricultural images from Unsplash, Pexels, and Pixabay
 // All images are free for commercial use under their respective licenses
 
-import '../../features/products/models/product_category.dart';
+import '../../features/marketplace/models/product_category.dart';
 import '../../features/experts/models/expert_specialization.dart';
 
 class AgriImages {
