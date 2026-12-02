@@ -3,7 +3,7 @@
 // All images are free for commercial use under their respective licenses
 
 import '../../features/marketplace/models/product_category.dart';
-import '../../features/experts/models/expert_specialization.dart';
+import 'package:mobile_app/features/provider/expert/models/expert_specialization.dart';
 
 class AgriImages {
   AgriImages._();
@@ -216,36 +216,48 @@ class AgriImages {
 
   // Farmer images
   static String getFarmerCrop(int index) => getByIndex(farmerCrops, index);
-  static String getFarmerVegetable(int index) => getByIndex(farmerVegetables, index);
+  static String getFarmerVegetable(int index) =>
+      getByIndex(farmerVegetables, index);
   static String getFarmerFruit(int index) => getByIndex(farmerFruits, index);
-  static String getFarmerLivestock(int index) => getByIndex(farmerLivestock, index);
+  static String getFarmerLivestock(int index) =>
+      getByIndex(farmerLivestock, index);
   static String getFarmerSeed(int index) => getByIndex(farmerSeeds, index);
 
   // Supplier images
-  static String getSupplierFertilizer(int index) => getByIndex(supplierFertilizers, index);
+  static String getSupplierFertilizer(int index) =>
+      getByIndex(supplierFertilizers, index);
   static String getSupplierTool(int index) => getByIndex(supplierTools, index);
-  static String getSupplierIrrigation(int index) => getByIndex(supplierIrrigation, index);
+  static String getSupplierIrrigation(int index) =>
+      getByIndex(supplierIrrigation, index);
 
   // Expert images
-  static String getExpertConsultation(int index) => getByIndex(expertConsultation, index);
-  static String getExpertCropProtection(int index) => getByIndex(expertCropProtection, index);
-  static String getExpertEducation(int index) => getByIndex(expertEducation, index);
+  static String getExpertConsultation(int index) =>
+      getByIndex(expertConsultation, index);
+  static String getExpertCropProtection(int index) =>
+      getByIndex(expertCropProtection, index);
+  static String getExpertEducation(int index) =>
+      getByIndex(expertEducation, index);
 
   // Buyer images
   static String getBuyerProduce(int index) => getByIndex(buyerProduce, index);
-  static String getBuyerCollection(int index) => getByIndex(buyerCollections, index);
+  static String getBuyerCollection(int index) =>
+      getByIndex(buyerCollections, index);
 
   // Trader images
   static String getTraderMarket(int index) => getByIndex(traderMarkets, index);
-  static String getTraderLogistics(int index) => getByIndex(traderLogistics, index);
+  static String getTraderLogistics(int index) =>
+      getByIndex(traderLogistics, index);
 
   // Agent images
-  static String getAgentAssistance(int index) => getByIndex(agentAssistance, index);
+  static String getAgentAssistance(int index) =>
+      getByIndex(agentAssistance, index);
   static String getAgentField(int index) => getByIndex(agentField, index);
-  static String getAgentCommunity(int index) => getByIndex(agentCommunity, index);
+  static String getAgentCommunity(int index) =>
+      getByIndex(agentCommunity, index);
 
   // General
-  static String getBackground(int index) => getByIndex(generalBackgrounds, index);
+  static String getBackground(int index) =>
+      getByIndex(generalBackgrounds, index);
   static String getWelcome(int index) => getByIndex(welcomeImages, index);
   static String getEmptyState(int index) => getByIndex(emptyStateImages, index);
 
@@ -286,7 +298,10 @@ class AgriImages {
   // EXPERT SPECIALIZATION IMAGE MAPPING
   // ============================================================
 
-  static String getExpertSpecializationImage(ExpertSpecialization spec, int index) {
+  static String getExpertSpecializationImage(
+    ExpertSpecialization spec,
+    int index,
+  ) {
     switch (spec) {
       case ExpertSpecialization.cropProduction:
       case ExpertSpecialization.soilScience:

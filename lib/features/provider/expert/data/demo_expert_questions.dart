@@ -6,8 +6,8 @@ class DemoExpertQuestions {
   static final List<ExpertQuestion> questions = [
     ExpertQuestion(
       id: 'question-001',
-      farmerId: 'farmer-001',
-      expertId: 'expert-001',
+      farmerId: 'FAR001',
+      expertId: 'EXP001',
       expertName: 'Abebe Mekonnen',
       subject: 'Yellow leaves on maize plants',
       description:
@@ -19,8 +19,8 @@ class DemoExpertQuestions {
     ),
     ExpertQuestion(
       id: 'question-002',
-      farmerId: 'farmer-001',
-      expertId: 'expert-002',
+      farmerId: 'FAR001',
+      expertId: 'EXP002',
       expertName: 'Mekdes Tadesse',
       subject: 'Pest problem in tomato plants',
       description:
@@ -32,8 +32,8 @@ class DemoExpertQuestions {
     ),
     ExpertQuestion(
       id: 'question-003',
-      farmerId: 'farmer-001',
-      expertId: 'expert-003',
+      farmerId: 'FAR001',
+      expertId: 'EXP003',
       expertName: 'Dawit Alemu',
       subject: 'Animal feeding advice',
       description:
@@ -50,8 +50,8 @@ class DemoExpertQuestions {
     ),
     ExpertQuestion(
       id: 'question-004',
-      farmerId: 'farmer-001',
-      expertId: 'expert-004',
+      farmerId: 'FAR001',
+      expertId: 'EXP001',
       expertName: 'Hana Getachew',
       subject: 'Avocado production guidance',
       description:

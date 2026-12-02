@@ -1,37 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../data/demo_products.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/features/marketplace/presentation/providers/product_provider.dart';
 import '../../models/farmer_product.dart';
 import '../../models/product_category.dart';
 import '../widgets/product_card.dart';
 import '../widgets/product_category_filter.dart';
 import 'add_product_page.dart';
-import '../../../../shared/widgets/demo_banner.dart';
-import '../../../../shared/widgets/app_empty_state.dart';
+import 'package:mobile_app/core/widgets/app_empty_state.dart';
 import 'product_details_page.dart';
 
-class ProductsPage extends StatefulWidget {
+class ProductsPage extends ConsumerStatefulWidget {
   const ProductsPage({super.key});
 
   @override
-  State<ProductsPage> createState() => _ProductsPageState();
+  ConsumerState<ProductsPage> createState() => _ProductsPageState();
 }
 
-class _ProductsPageState extends State<ProductsPage> {
+class _ProductsPageState extends ConsumerState<ProductsPage> {
   final TextEditingController _searchController = TextEditingController();
 
-  late List<FarmerProduct> _products;
   ProductCategory? _selectedCategory;
   String _searchQuery = '';
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Copy demo data so this page can manage its own product list.
-    _products = List<FarmerProduct>.of(DemoProducts.getAvailableProducts());
-  }
 
   @override
   void dispose() {
@@ -39,8 +31,8 @@ class _ProductsPageState extends State<ProductsPage> {
     super.dispose();
   }
 
-  List<FarmerProduct> get _filteredProducts {
-    return _products.where((product) {
+  List<FarmerProduct> _filteredProducts(List<FarmerProduct> products) {
+    return products.where((product) {
       final matchesCategory =
           _selectedCategory == null || product.category == _selectedCategory;
 
@@ -58,22 +50,33 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _openAddProductPage() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
         builder: (context) {
           return AddProductPage(
-            onSave: (product) {
-              setState(() {
-                _products.insert(0, product);
-              });
-
-              ScaffoldMessenger.of(this.context).showSnackBar(
-                const SnackBar(
-                  content: Text('Product published successfully.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
+            sellerId: user.id,
+            sellerName: user.fullName,
+            sellerLocation: user.location,
+            onSave: (product) async {
+              try {
+                await ref.read(productProvider.notifier).createProduct(product);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Demo listing published successfully.'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not publish listing: $error')),
+                );
+              }
             },
           );
         },
@@ -92,7 +95,9 @@ class _ProductsPageState extends State<ProductsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredProducts = _filteredProducts;
+    final productState = ref.watch(productProvider);
+    final user = ref.watch(currentUserProvider);
+    final filteredProducts = _filteredProducts(productState.products);
 
     return Scaffold(
       body: SafeArea(
@@ -123,22 +128,19 @@ class _ProductsPageState extends State<ProductsPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      IconButton.filled(
-                        onPressed: _openAddProductPage,
-                        tooltip: 'Add product',
-                        icon: const Icon(Icons.add),
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                      if (user?.role.canManageProducts ?? false)
+                        IconButton.filled(
+                          onPressed: _openAddProductPage,
+                          tooltip: 'Add product',
+                          icon: const Icon(Icons.add),
+                          style: IconButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                          ),
                         ),
-                      ),
                     ],
                   ),
-                  const SizedBox(height: 18),
-
-                  const DemoBanner(),
-
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
 
                   TextField(
                     controller: _searchController,
@@ -184,7 +186,15 @@ class _ProductsPageState extends State<ProductsPage> {
             ),
 
             Expanded(
-              child: filteredProducts.isEmpty
+              child: productState.isLoading && productState.products.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : productState.error != null && productState.products.isEmpty
+                  ? Center(
+                      child: Text(
+                        'Could not load listings: ${productState.error}',
+                      ),
+                    )
+                  : filteredProducts.isEmpty
                   ? _buildEmptyState()
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),

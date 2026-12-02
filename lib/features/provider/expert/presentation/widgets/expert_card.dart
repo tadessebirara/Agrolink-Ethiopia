@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/services/agri_images.dart';
-import '../../../../shared/widgets/agri_image.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/services/agri_images.dart';
+import 'package:mobile_app/core/widgets/agri_image.dart';
 import '../../models/agricultural_expert.dart';
 import '../../models/expert_specialization.dart';
 
@@ -62,7 +62,11 @@ class ExpertCard extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(child: _buildExpertInformation()),
                       if (expert.isVerified)
-                        const Icon(Icons.verified, color: Colors.white, size: 20),
+                        const Icon(
+                          Icons.verified,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -117,7 +121,9 @@ class ExpertCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        expert.isAvailable ? 'Available' : 'Currently unavailable',
+                        expert.isAvailable
+                            ? 'Available'
+                            : 'Currently unavailable',
                         style: TextStyle(
                           color: expert.isAvailable
                               ? AppColors.success
@@ -194,10 +200,7 @@ class ExpertCard extends StatelessWidget {
             expert.organization,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.white60,
-            ),
+            style: const TextStyle(fontSize: 12, color: Colors.white60),
           ),
         ],
       ],

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile_app/models/user_role.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/models/';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/features/marketplace/models/farmer_product.dart';
+import 'package:mobile_app/features/marketplace/presentation/providers/product_provider.dart';
 import '../../../../features/chat/models/chat_message.dart';
 import '../../../../features/chat/data/chat_provider.dart';
 
@@ -43,15 +46,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _markAsRead() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(chatProvider.notifier).markAsRead(
-        widget.conversation.id,
-        widget.currentUserId,
-      );
+      ref
+          .read(chatProvider.notifier)
+          .markAsRead(widget.conversation.id, widget.currentUserId);
     });
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
       // Load more messages if needed
     }
   }
@@ -59,16 +62,34 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void _sendMessage() {
     final content = _messageController.text.trim();
     if (content.isEmpty) return;
-
-    ref.read(chatProvider.notifier).sendMessage(
-      conversationId: widget.conversation.id,
-      senderId: widget.currentUserId,
-      senderName: 'You', // In real app, get from auth
-      senderRole: 'Farmer', // In real app, get from auth
-      content: content,
-    );
-
+    _sendLocalMessage(content);
     _messageController.clear();
+    _scrollToBottom();
+  }
+
+  void _sendLocalMessage(
+    String content, {
+    MessageType type = MessageType.text,
+    Map<String, dynamic>? metadata,
+  }) {
+    final user = ref.read(currentUserProvider);
+    if (user == null || user.id != widget.currentUserId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in again to use demo chat.')),
+      );
+      return;
+    }
+    ref
+        .read(chatProvider.notifier)
+        .sendMessage(
+          conversationId: widget.conversation.id,
+          senderId: user.id,
+          senderName: user.fullName,
+          senderRole: user.role.label,
+          content: content,
+          type: type,
+          metadata: metadata,
+        );
     _scrollToBottom();
   }
 
@@ -88,16 +109,28 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatProvider);
     final messages = chatState.messages[widget.conversation.id] ?? [];
-    final displayName = widget.conversation.getDisplayName(widget.currentUserId);
-    final displayRole = widget.conversation.getDisplayRole(widget.currentUserId);
-    final displayImage = widget.conversation.getDisplayImage(widget.currentUserId);
+    final displayName = widget.conversation.getDisplayName(
+      widget.currentUserId,
+    );
+    final displayRole = widget.conversation.getDisplayRole(
+      widget.currentUserId,
+    );
+    final displayImage = widget.conversation.getDisplayImage(
+      widget.currentUserId,
+    );
     final role = UserRole.fromString(displayRole);
     final color = role.color;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: _buildAppBarTitle(context, displayName, displayRole, displayImage, color),
+        title: _buildAppBarTitle(
+          context,
+          displayName,
+          displayRole,
+          displayImage,
+          color,
+        ),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -128,7 +161,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         final message = messages[index];
                         final isMe = message.senderId == widget.currentUserId;
                         final showTime = _shouldShowTime(messages, index);
-                        final showAvatar = _shouldShowAvatar(messages, index, isMe);
+                        final showAvatar = _shouldShowAvatar(
+                          messages,
+                          index,
+                          isMe,
+                        );
 
                         return _buildMessageBubble(
                           context,
@@ -143,7 +180,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             ),
 
             // Date separator if needed
-            if (messages.isNotEmpty) _buildDateSeparator(messages.last.timestamp),
+            if (messages.isNotEmpty)
+              _buildDateSeparator(messages.last.timestamp),
 
             // Input Area
             _buildInputArea(context, color),
@@ -215,7 +253,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 color: color.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.chat_bubble_outline_rounded, size: 40, color: color),
+              child: Icon(
+                Icons.chat_bubble_outline_rounded,
+                size: 40,
+                color: color,
+              ),
             ),
             const SizedBox(height: AppDimensions.spacing20),
             Text(
@@ -228,9 +270,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             const SizedBox(height: AppDimensions.spacing8),
             Text(
               'Start the conversation!',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -241,9 +283,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Widget _buildDateSeparator(DateTime date) {
     final now = DateTime.now();
     String label;
-    if (date.year == now.year && date.month == now.month && date.day == now.day) {
+    if (date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day) {
       label = 'Today';
-    } else if (date.year == now.year && date.month == now.month && date.day == now.day - 1) {
+    } else if (date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day - 1) {
       label = 'Yesterday';
     } else {
       label = _formatDate(date);
@@ -287,7 +333,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppDimensions.spacing8),
       child: Row(
-        mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isMe
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isMe) ...[
@@ -307,11 +355,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           ],
           Flexible(
             child: Column(
-              crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: isMe
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
               children: [
                 if (!isMe && showAvatar)
                   Padding(
-                    padding: const EdgeInsets.only(left: AppDimensions.spacing12, bottom: 2),
+                    padding: const EdgeInsets.only(
+                      left: AppDimensions.spacing12,
+                      bottom: 2,
+                    ),
                     child: Text(
                       message.senderName,
                       style: TextStyle(
@@ -334,8 +387,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(AppDimensions.radius16),
                       topRight: const Radius.circular(AppDimensions.radius16),
-                      bottomLeft: Radius.circular(isMe ? AppDimensions.radius16 : 4),
-                      bottomRight: Radius.circular(isMe ? 4 : AppDimensions.radius16),
+                      bottomLeft: Radius.circular(
+                        isMe ? AppDimensions.radius16 : 4,
+                      ),
+                      bottomRight: Radius.circular(
+                        isMe ? 4 : AppDimensions.radius16,
+                      ),
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -367,9 +424,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         if (isMe) ...[
                           const SizedBox(width: 4),
                           Icon(
-                            message.isRead ? Icons.done_all_rounded : Icons.done_rounded,
+                            message.isRead
+                                ? Icons.done_all_rounded
+                                : Icons.done_rounded,
                             size: 12,
-                            color: message.isRead ? color : AppColors.textSecondary,
+                            color: message.isRead
+                                ? color
+                                : AppColors.textSecondary,
                           ),
                         ],
                       ],
@@ -384,7 +445,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               CircleAvatar(
                 radius: 16,
                 backgroundColor: AppColors.primaryLight,
-                child: const Icon(Icons.person_rounded, color: AppColors.primary, size: 16),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: AppColors.primary,
+                  size: 16,
+                ),
               )
             else
               const SizedBox(width: 36),
@@ -431,7 +496,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 errorBuilder: (_, _, _) => Container(
                   height: 150,
                   color: AppColors.border,
-                  child: const Icon(Icons.broken_image_rounded, color: AppColors.textSecondary),
+                  child: const Icon(
+                    Icons.broken_image_rounded,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ),
@@ -457,7 +525,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.spacing12),
       decoration: BoxDecoration(
-        color: isMe ? Colors.white.withValues(alpha: 0.2) : AppColors.background,
+        color: isMe
+            ? Colors.white.withValues(alpha: 0.2)
+            : AppColors.background,
         borderRadius: BorderRadius.circular(AppDimensions.radius12),
         border: Border.all(
           color: isMe ? Colors.white.withValues(alpha: 0.3) : AppColors.border,
@@ -473,7 +543,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               color: AppColors.primaryLight,
               child: metadata['imageUrl'] != null
                   ? Image.network(metadata['imageUrl'], fit: BoxFit.cover)
-                  : const Icon(Icons.inventory_2_rounded, color: AppColors.primary),
+                  : const Icon(
+                      Icons.inventory_2_rounded,
+                      color: AppColors.primary,
+                    ),
             ),
           ),
           const SizedBox(width: AppDimensions.spacing12),
@@ -509,7 +582,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.spacing12),
       decoration: BoxDecoration(
-        color: isMe ? Colors.white.withValues(alpha: 0.2) : AppColors.background,
+        color: isMe
+            ? Colors.white.withValues(alpha: 0.2)
+            : AppColors.background,
         borderRadius: BorderRadius.circular(AppDimensions.radius12),
         border: Border.all(
           color: isMe ? Colors.white.withValues(alpha: 0.3) : AppColors.border,
@@ -576,7 +651,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         child: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.add_rounded, color: AppColors.textSecondary),
+              icon: const Icon(
+                Icons.add_rounded,
+                color: AppColors.textSecondary,
+              ),
               onPressed: () => _showAttachmentOptions(context),
             ),
             Expanded(
@@ -606,10 +684,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             ),
             const SizedBox(width: AppDimensions.spacing8),
             Container(
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               child: IconButton(
                 icon: const Icon(Icons.send_rounded, color: Colors.white),
                 onPressed: _sendMessage,
@@ -660,9 +735,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               padding: const EdgeInsets.all(AppDimensions.spacing16),
               child: Text(
                 'Attach',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
             const Divider(height: 1),
@@ -670,37 +745,55 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               Icons.photo_rounded,
               'Photo',
               'Send a photo from gallery',
-              () => Navigator.pop(context),
+              () {
+                Navigator.pop(context);
+                _showAttachmentNotice('Photo sharing');
+              },
             ),
             _buildAttachmentOption(
               Icons.camera_alt_rounded,
               'Camera',
               'Take a photo',
-              () => Navigator.pop(context),
+              () {
+                Navigator.pop(context);
+                _showAttachmentNotice('Camera access');
+              },
             ),
             _buildAttachmentOption(
               Icons.insert_drive_file_rounded,
               'Document',
               'Send a PDF or document',
-              () => Navigator.pop(context),
+              () {
+                Navigator.pop(context);
+                _showAttachmentNotice('Document sharing');
+              },
             ),
             _buildAttachmentOption(
               Icons.location_on_rounded,
               'Location',
               'Share your location',
-              () => Navigator.pop(context),
+              () {
+                Navigator.pop(context);
+                _shareDemoLocation();
+              },
             ),
             _buildAttachmentOption(
               Icons.mic_rounded,
               'Voice Message',
               'Record and send audio',
-              () => Navigator.pop(context),
+              () {
+                Navigator.pop(context);
+                _showAttachmentNotice('Voice recording');
+              },
             ),
             _buildAttachmentOption(
               Icons.shopping_basket_rounded,
               'Product',
               'Share a product card',
-              () => Navigator.pop(context),
+              () {
+                Navigator.pop(context);
+                _chooseDemoProduct();
+              },
             ),
             const SizedBox(height: AppDimensions.spacing16),
           ],
@@ -726,8 +819,151 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         child: Icon(icon, color: AppColors.primary),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+      ),
       onTap: onTap,
+    );
+  }
+
+  void _showAttachmentNotice(String feature) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('$feature unavailable'),
+        content: const Text(
+          'This local demo does not request device permissions or upload files. You can share a sample product listing or your demo account location instead.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _shareDemoLocation() {
+    final user = ref.read(currentUserProvider);
+    if (user == null || user.id != widget.currentUserId) return;
+    _sendLocalMessage(
+      'Shared demo location: ${user.location}',
+      type: MessageType.location,
+    );
+  }
+
+  Future<void> _chooseDemoProduct() async {
+    final products = ref.read(productProvider).products;
+    if (products.isEmpty) {
+      _showAttachmentNotice('Product sharing');
+      return;
+    }
+    final selected = await showModalBottomSheet<FarmerProduct>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: 360,
+          child: ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: products.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final product = products[index];
+              return ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: AppColors.primaryLight,
+                  child: Icon(
+                    Icons.inventory_2_outlined,
+                    color: AppColors.primary,
+                  ),
+                ),
+                title: Text(product.name),
+                subtitle: Text(
+                  '${product.pricePerUnit.toStringAsFixed(2)} ETB / ${product.unit}',
+                ),
+                onTap: () => Navigator.pop(sheetContext, product),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    _sendLocalMessage(
+      'Shared product listing: ${selected.name}',
+      type: MessageType.productCard,
+      metadata: {
+        'productId': selected.id,
+        'productName': selected.name,
+        'price':
+            '${selected.pricePerUnit.toStringAsFixed(2)} / ${selected.unit}',
+        'currency': 'ETB',
+        'imageUrl': selected.imageUrl,
+      },
+    );
+  }
+
+  void _showDemoCall(String callType) {
+    final participant = widget.conversation.getDisplayName(
+      widget.currentUserId,
+    );
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: Icon(
+          callType == 'Video' ? Icons.videocam_outlined : Icons.call_outlined,
+          color: AppColors.primary,
+          size: 36,
+        ),
+        title: Text('$callType call preview'),
+        content: Text(
+          'This is a local call screen preview for $participant. No call is placed, recorded, or connected.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('End preview'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showConversationProfile() {
+    final displayName = widget.conversation.getDisplayName(
+      widget.currentUserId,
+    );
+    final role = widget.conversation.getDisplayRole(widget.currentUserId);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Conversation participant'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              displayName,
+              style: Theme.of(dialogContext).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(role),
+            const SizedBox(height: 12),
+            const Text(
+              'This is sample conversation information from the local demo.',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -760,15 +996,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   color: AppColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppDimensions.radius10),
                 ),
-                child: const Icon(Icons.videocam_rounded, color: AppColors.success),
+                child: const Icon(
+                  Icons.videocam_rounded,
+                  color: AppColors.success,
+                ),
               ),
-              title: const Text('Video Call', style: TextStyle(fontWeight: FontWeight.w600)),
+              title: const Text(
+                'Video Call',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               subtitle: const Text('Start a video call'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Video call coming soon (demo)'), behavior: SnackBarBehavior.floating),
-                );
+                _showDemoCall('Video');
               },
             ),
             ListTile(
@@ -781,13 +1021,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 ),
                 child: const Icon(Icons.call_rounded, color: AppColors.primary),
               ),
-              title: const Text('Voice Call', style: TextStyle(fontWeight: FontWeight.w600)),
+              title: const Text(
+                'Voice Call',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               subtitle: const Text('Start a voice call'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Voice call coming soon (demo)'), behavior: SnackBarBehavior.floating),
-                );
+                _showDemoCall('Voice');
               },
             ),
             const SizedBox(height: AppDimensions.spacing16),
@@ -823,9 +1064,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               title: const Text('View Profile'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('View profile coming soon (demo)'), behavior: SnackBarBehavior.floating),
-                );
+                _showConversationProfile();
               },
             ),
             ListTile(
@@ -840,12 +1079,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             ),
             ListTile(
               leading: const Icon(Icons.block_rounded, color: AppColors.error),
-              title: const Text('Block User', style: TextStyle(color: AppColors.error)),
+              title: const Text(
+                'Block User',
+                style: TextStyle(color: AppColors.error),
+              ),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: const Icon(Icons.report_rounded, color: AppColors.error),
-              title: const Text('Report User', style: TextStyle(color: AppColors.error)),
+              title: const Text(
+                'Report User',
+                style: TextStyle(color: AppColors.error),
+              ),
               onTap: () => Navigator.pop(context),
             ),
             const SizedBox(height: AppDimensions.spacing16),
@@ -857,8 +1102,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   String _formatDate(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }

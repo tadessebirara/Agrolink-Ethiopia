@@ -27,6 +27,8 @@ class ExpertQuestion {
   final DateTime createdAt;
   final String? expertResponse;
   final DateTime? answeredAt;
+  final String? assistedByAgentId;
+  final DateTime? farmerApprovalAt;
 
   const ExpertQuestion({
     required this.id,
@@ -40,6 +42,8 @@ class ExpertQuestion {
     required this.createdAt,
     this.expertResponse,
     this.answeredAt,
+    this.assistedByAgentId,
+    this.farmerApprovalAt,
   });
 
   ExpertQuestion copyWith({
@@ -54,6 +58,8 @@ class ExpertQuestion {
     DateTime? createdAt,
     String? expertResponse,
     DateTime? answeredAt,
+    String? assistedByAgentId,
+    DateTime? farmerApprovalAt,
   }) {
     return ExpertQuestion(
       id: id ?? this.id,
@@ -67,6 +73,8 @@ class ExpertQuestion {
       createdAt: createdAt ?? this.createdAt,
       expertResponse: expertResponse ?? this.expertResponse,
       answeredAt: answeredAt ?? this.answeredAt,
+      assistedByAgentId: assistedByAgentId ?? this.assistedByAgentId,
+      farmerApprovalAt: farmerApprovalAt ?? this.farmerApprovalAt,
     );
   }
 }

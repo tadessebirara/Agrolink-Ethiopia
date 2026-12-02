@@ -1,5 +1,5 @@
-import '../models/user.dart';
-import '../models/user_role.dart';
+import 'package:mobile_app/models/user.dart';
+import 'package:mobile_app/models/user_role.dart';
 
 class DemoUsers {
   DemoUsers._();
@@ -79,7 +79,11 @@ class DemoUsers {
         'organization': 'Ministry of Agriculture - Amhara Region',
         'employeeId': 'MOA-AMH-001',
         'assignedRegions': ['Bahir Dar Zuria', 'Gondar Zuria', 'Debre Tabor'],
-        'specializations': ['Crop Production', 'Irrigation', 'Soil Conservation'],
+        'specializations': [
+          'Crop Production',
+          'Irrigation',
+          'Soil Conservation',
+        ],
         'farmersSupported': 47,
         'hireDate': '2020-01-15',
       },
@@ -98,7 +102,11 @@ class DemoUsers {
         'organization': 'Ministry of Agriculture - Sidama Region',
         'employeeId': 'MOA-SID-002',
         'assignedRegions': ['Hawassa Zuria', 'Yirgalem', 'Dale'],
-        'specializations': ['Coffee Production', 'Agroforestry', 'Climate Smart Agriculture'],
+        'specializations': [
+          'Coffee Production',
+          'Agroforestry',
+          'Climate Smart Agriculture',
+        ],
         'farmersSupported': 32,
         'hireDate': '2021-03-20',
       },
@@ -118,9 +126,15 @@ class DemoUsers {
       roleSpecificData: {
         'businessName': 'Ethio Agri Inputs PLC',
         'businessLicense': 'BL-2023-004521',
-        'productCategories': ['Seeds', 'Fertilizers', 'Pesticides', 'Farm Equipment'],
+        'productCategories': [
+          'Seeds',
+          'Fertilizers',
+          'Pesticides',
+          'Farm Equipment',
+        ],
         'businessAddress': 'Bole Subcity, Addis Ababa',
-        'description': 'Leading supplier of quality agricultural inputs in Ethiopia',
+        'description':
+            'Leading supplier of quality agricultural inputs in Ethiopia',
         'deliveryAvailable': true,
         'deliveryRegions': ['Addis Ababa', 'Oromia', 'Amhara', 'Sidama'],
       },
@@ -162,7 +176,8 @@ class DemoUsers {
         'tradeLicense': 'TL-2023-001234',
         'tradingCategories': ['Cereals', 'Pulses', 'Oilseeds', 'Spices'],
         'operatingRegions': ['National', 'Export Markets'],
-        'description': 'Major grain trader connecting Ethiopian farmers to global markets',
+        'description':
+            'Major grain trader connecting Ethiopian farmers to global markets',
         'rating': 4.8,
         'completedTrades': 156,
       },
@@ -182,7 +197,8 @@ class DemoUsers {
         'tradeLicense': 'TL-2023-005678',
         'tradingCategories': ['Coffee', 'Sesame', 'Chat'],
         'operatingRegions': ['Hararghe', 'Dire Dawa', 'Export'],
-        'description': 'Specialty coffee exporter working directly with smallholder farmers',
+        'description':
+            'Specialty coffee exporter working directly with smallholder farmers',
         'rating': 4.9,
         'completedTrades': 89,
       },
@@ -225,7 +241,11 @@ class DemoUsers {
       roleSpecificData: {
         'professionalTitle': 'Plant Pathologist',
         'organization': 'Ethiopian Institute of Agricultural Research (EIAR)',
-        'specializations': ['Plant Pathology', 'Integrated Pest Management', 'Crop Protection'],
+        'specializations': [
+          'Plant Pathology',
+          'Integrated Pest Management',
+          'Crop Protection',
+        ],
         'yearsOfExperience': 12,
         'education': 'PhD in Plant Pathology, Haramaya University',
         'bio': 'Expert in wheat rust and teff disease management.',
@@ -248,10 +268,16 @@ class DemoUsers {
       roleSpecificData: {
         'professionalTitle': 'Veterinary Specialist',
         'organization': 'National Veterinary Research Institute (NVRI)',
-        'specializations': ['Animal Health', 'Livestock Production', 'Dairy Technology'],
+        'specializations': [
+          'Animal Health',
+          'Livestock Production',
+          'Dairy Technology',
+        ],
         'yearsOfExperience': 15,
-        'education': 'DVM, MSc in Veterinary Epidemiology, Addis Ababa University',
-        'bio': 'Specialist in dairy cattle health and productivity enhancement.',
+        'education':
+            'DVM, MSc in Veterinary Epidemiology, Addis Ababa University',
+        'bio':
+            'Specialist in dairy cattle health and productivity enhancement.',
         'rating': 4.7,
         'consultationsCompleted': 145,
         'availableForChat': true,
@@ -273,9 +299,16 @@ class DemoUsers {
       roleSpecificData: {
         'businessName': 'Addis Food Processing PLC',
         'businessType': 'Food Processor',
-        'interestedCategories': ['Wheat', 'Teff', 'Maize', 'Sesame', 'Chickpea'],
+        'interestedCategories': [
+          'Wheat',
+          'Teff',
+          'Maize',
+          'Sesame',
+          'Chickpea',
+        ],
         'preferredRegions': ['Oromia', 'Amhara', 'Tigray'],
-        'description': 'Large scale food processor sourcing directly from farmers',
+        'description':
+            'Large scale food processor sourcing directly from farmers',
         'rating': 4.6,
         'completedPurchases': 78,
       },
@@ -295,7 +328,8 @@ class DemoUsers {
         'businessType': 'Exporter',
         'interestedCategories': ['Coffee', 'Sesame', 'Spices', 'Pulses'],
         'preferredRegions': ['Hararghe', 'Sidama', 'Yirgacheffe', 'Jimma'],
-        'description': 'Export company specializing in premium Ethiopian agricultural products',
+        'description':
+            'Export company specializing in premium Ethiopian agricultural products',
         'rating': 4.7,
         'completedPurchases': 45,
       },

@@ -1,15 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/features/agent/theme/agent_colors.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
 import '../../models/expert_question.dart';
+import 'package:mobile_app/features/provider/expert/presentation/providers/expert_question_provider.dart';
 
-class ExpertQuestionDetailsPage extends StatelessWidget {
+class ExpertQuestionDetailsPage extends ConsumerStatefulWidget {
   final ExpertQuestion question;
 
   const ExpertQuestionDetailsPage({super.key, required this.question});
 
+  @override
+  ConsumerState<ExpertQuestionDetailsPage> createState() =>
+      _ExpertQuestionDetailsPageState();
+}
+
+class _ExpertQuestionDetailsPageState
+    extends ConsumerState<ExpertQuestionDetailsPage> {
+  late ExpertQuestion _question;
+  final _responseController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _question = widget.question;
+  }
+
+  @override
+  void dispose() {
+    _responseController.dispose();
+    super.dispose();
+  }
+
+  void _submitResponse() {
+    final response = _responseController.text.trim();
+    if (response.isEmpty) return;
+
+    final updated = _question.copyWith(
+      expertResponse: response,
+      status: ExpertQuestionStatus.answered,
+      answeredAt: DateTime.now(),
+    );
+    ref.read(expertQuestionsProvider.notifier).update(updated);
+    setState(() => _question = updated);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Demo answer saved.')));
+  }
+
   Color get _statusColor {
-    switch (question.status) {
+    switch (_question.status) {
       case ExpertQuestionStatus.pending:
         return AppColors.warning;
       case ExpertQuestionStatus.inProgress:
@@ -23,8 +65,16 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    final canAnswer =
+        user?.role.isExpert == true &&
+        user?.id == _question.expertId &&
+        (_question.status == ExpertQuestionStatus.pending ||
+            _question.status == ExpertQuestionStatus.inProgress);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: _question.assistedByAgentId == null
+          ? AppColors.background
+          : AgentColors.background,
       appBar: AppBar(
         title: const Text('Question Details'),
         backgroundColor: AppColors.surface,
@@ -43,13 +93,39 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
             _buildDescription(),
             const SizedBox(height: 24),
             _buildExpertInformation(),
-            if (question.expertResponse != null) ...[
+            if (_question.expertResponse != null) ...[
               const SizedBox(height: 24),
               _buildExpertResponse(),
             ],
+            if (canAnswer) ...[
+              const SizedBox(height: 24),
+              Text(
+                'Write an answer',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _responseController,
+                minLines: 3,
+                maxLines: 6,
+                decoration: const InputDecoration(
+                  hintText: 'Share clear, practical guidance...',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _submitResponse,
+                  icon: const Icon(Icons.send_outlined),
+                  label: const Text('Save demo answer'),
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             _buildSubmissionDate(),
-            if (question.answeredAt != null) ...[
+            if (_question.answeredAt != null) ...[
               const SizedBox(height: 12),
               _buildAnsweredDate(),
             ],
@@ -74,7 +150,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Status: ${question.status.label}',
+              'Status: ${_question.status.label}',
               style: TextStyle(
                 color: _statusColor,
                 fontWeight: FontWeight.bold,
@@ -92,7 +168,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          question.subject,
+          _question.subject,
           style: const TextStyle(
             fontSize: 21,
             fontWeight: FontWeight.bold,
@@ -107,7 +183,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            question.issueType,
+            _question.issueType,
             style: const TextStyle(
               color: AppColors.primaryDark,
               fontSize: 12,
@@ -123,7 +199,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
     return _buildSection(
       title: 'Problem Description',
       child: Text(
-        question.description,
+        _question.description,
         style: const TextStyle(
           fontSize: 14,
           height: 1.6,
@@ -145,7 +221,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              question.expertName,
+              _question.expertName,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -165,17 +241,17 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            question.expertResponse!,
+            _question.expertResponse!,
             style: const TextStyle(
               fontSize: 14,
               height: 1.6,
               color: AppColors.textSecondary,
             ),
           ),
-          if (question.answeredAt != null) ...[
+          if (_question.answeredAt != null) ...[
             const SizedBox(height: 12),
             Text(
-              'Answered on: ${_formatDate(question.answeredAt!)}',
+              'Answered on: ${_formatDate(_question.answeredAt!)}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
@@ -191,7 +267,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
     return _buildDateRow(
       icon: Icons.calendar_today_outlined,
       label: 'Submitted on',
-      date: question.createdAt,
+      date: _question.createdAt,
     );
   }
 
@@ -199,7 +275,7 @@ class ExpertQuestionDetailsPage extends StatelessWidget {
     return _buildDateRow(
       icon: Icons.check_circle_outline,
       label: 'Answered on',
-      date: question.answeredAt!,
+      date: _question.answeredAt!,
     );
   }
 

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
@@ -8,6 +8,7 @@ class CustomTextField extends StatelessWidget {
   final String? label;
   final String? hint;
   final IconData? prefixIcon;
+  final Widget? suffixIcon;
   final TextInputType keyboardType;
   final bool obscureText;
   final TextInputAction textInputAction;
@@ -21,6 +22,7 @@ class CustomTextField extends StatelessWidget {
     this.label,
     this.hint,
     this.prefixIcon,
+    this.suffixIcon,
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
     this.textInputAction = TextInputAction.next,
@@ -42,6 +44,7 @@ class CustomTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+        suffixIcon: suffixIcon,
       ),
     );
 

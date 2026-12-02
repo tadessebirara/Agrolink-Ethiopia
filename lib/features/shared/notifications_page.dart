@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/models/user.dart';
-import '../../../../shared/models/user_role.dart';
-import '../../../../shared/data/demo_users.dart';
-import '../../../../features/authentication/data/auth_provider.dart';
-import '../../../../features/chat/presentation/pages/chat_page.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/models/user.dart';
+import 'package:mobile_app/models/user_role.dart';
+import 'package:mobile_app/shared/data/demo_users.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
 
-class NotificationsPage extends ConsumerWidget {
+class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  final Set<String> _readIds = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final authState = ref.watch(authProvider);
     final user = authState.currentUser;
     final notifications = _getDemoNotifications(user);
@@ -27,9 +34,9 @@ class NotificationsPage extends ConsumerWidget {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         actions: [
-          if (notifications.any((n) => !n.isRead))
+          if (notifications.any((n) => !n.isRead && !_readIds.contains(n.id)))
             TextButton(
-              onPressed: () => _markAllAsRead(context),
+              onPressed: () => _markAllAsRead(notifications),
               child: const Text(
                 'Mark all read',
                 style: TextStyle(
@@ -48,7 +55,11 @@ class NotificationsPage extends ConsumerWidget {
                 itemCount: notifications.length,
                 itemBuilder: (context, index) {
                   final notification = notifications[index];
-                  return _buildNotificationTile(context, notification);
+                  return _buildNotificationTile(
+                    context,
+                    notification,
+                    notification.isRead || _readIds.contains(notification.id),
+                  );
                 },
               ),
       ),
@@ -74,7 +85,8 @@ class NotificationsPage extends ConsumerWidget {
       _Notification(
         id: 'notif_2',
         title: 'Order #ORD-2024-001 confirmed',
-        body: 'Your order for 50kg Urea fertilizer has been confirmed by Ethio Agri Inputs.',
+        body:
+            'Your order for 50kg Urea fertilizer has been confirmed by Ethio Agri Inputs.',
         time: now.subtract(const Duration(hours: 2)),
         type: NotificationType.order,
         isRead: false,
@@ -85,7 +97,8 @@ class NotificationsPage extends ConsumerWidget {
       _Notification(
         id: 'notif_3',
         title: 'New consultation request',
-        body: 'Mekdes Alemu requested a video consultation for coffee disease management.',
+        body:
+            'Mekdes Alemu requested a video consultation for coffee disease management.',
         time: now.subtract(const Duration(hours: 5)),
         type: NotificationType.consultation,
         isRead: true,
@@ -104,7 +117,8 @@ class NotificationsPage extends ConsumerWidget {
       _Notification(
         id: 'notif_5',
         title: 'Weather warning for Bahir Dar',
-        body: 'Heavy rainfall expected tomorrow. Protect your crops and harvest.',
+        body:
+            'Heavy rainfall expected tomorrow. Protect your crops and harvest.',
         time: now.subtract(const Duration(days: 2)),
         type: NotificationType.weather,
         isRead: true,
@@ -112,7 +126,8 @@ class NotificationsPage extends ConsumerWidget {
       _Notification(
         id: 'notif_6',
         title: 'Welcome to AgroLink!',
-        body: 'Start exploring the marketplace, connect with experts, and grow your network.',
+        body:
+            'Start exploring the marketplace, connect with experts, and grow your network.',
         time: now.subtract(const Duration(days: 7)),
         type: NotificationType.system,
         isRead: true,
@@ -134,7 +149,11 @@ class NotificationsPage extends ConsumerWidget {
                 color: AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.notifications_none_rounded, size: 40, color: AppColors.primary),
+              child: const Icon(
+                Icons.notifications_none_rounded,
+                size: 40,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(height: AppDimensions.spacing20),
             Text(
@@ -159,14 +178,19 @@ class NotificationsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildNotificationTile(BuildContext context, _Notification notification) {
-    final isRead = notification.isRead;
+  Widget _buildNotificationTile(
+    BuildContext context,
+    _Notification notification,
+    bool isRead,
+  ) {
     final color = _getNotificationColor(notification.type);
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppDimensions.spacing12),
       decoration: BoxDecoration(
-        color: isRead ? AppColors.surface : AppColors.primaryLight.withValues(alpha: 0.3),
+        color: isRead
+            ? AppColors.surface
+            : AppColors.primaryLight.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(AppDimensions.radius12),
         border: Border.all(
           color: isRead ? AppColors.border : color.withValues(alpha: 0.3),
@@ -205,10 +229,13 @@ class NotificationsPage extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               notification.title,
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: isRead ? FontWeight.w500 : FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    fontWeight: isRead
+                                        ? FontWeight.w500
+                                        : FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
                             ),
                           ),
                           if (!isRead)
@@ -237,9 +264,8 @@ class NotificationsPage extends ConsumerWidget {
                         children: [
                           Text(
                             _formatTime(notification.time),
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: AppColors.textSecondary),
                           ),
                           if (notification.senderName != null) ...[
                             const SizedBox(width: AppDimensions.spacing8),
@@ -250,14 +276,17 @@ class NotificationsPage extends ConsumerWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: notification.senderRole!.lightColor,
-                                borderRadius: BorderRadius.circular(AppDimensions.radius6),
+                                borderRadius: BorderRadius.circular(
+                                  AppDimensions.radius6,
+                                ),
                               ),
                               child: Text(
                                 notification.senderName!,
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: notification.senderRole!.color,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: notification.senderRole!.color,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                               ),
                             ),
                           ],
@@ -319,35 +348,47 @@ class NotificationsPage extends ConsumerWidget {
     return '${time.day}/${time.month}/${time.year}';
   }
 
-  void _handleNotificationTap(BuildContext context, _Notification notification) {
-    if (notification.type == NotificationType.message && notification.senderId != null) {
-      final sender = DemoUsers.getById(notification.senderId!);
-      if (sender != null) {
-        // For demo, we'll just show a message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Opening chat with ${sender.fullName} (demo)'),
-            behavior: SnackBarBehavior.floating,
+  void _handleNotificationTap(
+    BuildContext context,
+    _Notification notification,
+  ) {
+    setState(() => _readIds.add(notification.id));
+    final sender = notification.senderId == null
+        ? null
+        : DemoUsers.getById(notification.senderId!);
+    final details = switch (notification.type) {
+      NotificationType.message =>
+        sender == null
+            ? 'This sample message notification is not linked to a conversation.'
+            : 'Demo message update from ${sender.fullName}. Open Messages to browse the local sample conversations.',
+      NotificationType.order =>
+        'This sample order update is for demonstration only. No real order or delivery was created.',
+      NotificationType.consultation =>
+        'This sample consultation update is for demonstration only. Review consultation requests in your role workspace.',
+      NotificationType.priceAlert =>
+        'This sample price alert is illustrative and is not a live market quote.',
+      NotificationType.weather =>
+        'This sample weather notice is illustrative and is not a live forecast.',
+      NotificationType.system =>
+        'Welcome to the AgroLink local demo. Explore the tabs for your role.',
+    };
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(notification.title),
+        content: Text('${notification.body}\n\n$details'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
           ),
-        );
-      }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${notification.type.name} detail coming soon (demo)'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  void _markAllAsRead(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('All notifications marked as read (demo)'),
-        behavior: SnackBarBehavior.floating,
+        ],
       ),
     );
+  }
+
+  void _markAllAsRead(List<_Notification> notifications) {
+    setState(() => _readIds.addAll(notifications.map((item) => item.id)));
   }
 }
 

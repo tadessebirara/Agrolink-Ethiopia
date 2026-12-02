@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/features/agent/theme/agent_colors.dart';
 import '../../data/demo_suppliers.dart';
 import '../../models/supplier.dart';
 import '../../models/supplier_category.dart';
-import '../../../../shared/widgets/demo_banner.dart';
 import '../widgets/supplier_card.dart';
 
 class SuppliersPage extends StatefulWidget {
-  const SuppliersPage({super.key});
+  final bool agentWorkspace;
+
+  const SuppliersPage({super.key, this.agentWorkspace = false});
 
   @override
   State<SuppliersPage> createState() => _SuppliersPageState();
@@ -94,7 +96,9 @@ class _SuppliersPageState extends State<SuppliersPage> {
     final suppliers = _filteredSuppliers;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: widget.agentWorkspace
+          ? AgentColors.background
+          : AppColors.background,
       appBar: AppBar(
         title: const Text('Agricultural Suppliers'),
         backgroundColor: AppColors.surface,
@@ -102,12 +106,8 @@ class _SuppliersPageState extends State<SuppliersPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
-            child: DemoBanner(),
-          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: TextField(
               controller: _searchController,
               onChanged: (value) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
 
 class HelpPage extends StatelessWidget {
   const HelpPage({super.key});
@@ -19,7 +19,7 @@ class HelpPage extends StatelessWidget {
       ),
       _FAQItem(
         'How do I list my products for sale?',
-        'As a farmer or trader, go to the Marketplace tab and tap "Add Product". Fill in the product details and submit.',
+        'As a farmer, supplier, or trader, open Products or Marketplace and tap the add listing action. Fill in the demo product details and submit.',
       ),
       _FAQItem(
         'How does chat work?',
@@ -27,11 +27,11 @@ class HelpPage extends StatelessWidget {
       ),
       _FAQItem(
         'Is my data secure?',
-        'Yes, we use industry-standard encryption and security practices. This is a demo version with mock data.',
+        'This is a local demo with simulated sign-in and in-memory sample data. It does not provide production account security. Do not enter real personal, financial, or health information.',
       ),
       _FAQItem(
         'How do I contact support?',
-        'Use the "Contact Support" button below or email support@agrolink.et (demo).',
+        'No real support channel is connected to this demo. Use the FAQs below to explore the sample flows.',
       ),
     ];
 
@@ -53,12 +53,17 @@ class HelpPage extends StatelessWidget {
               padding: const EdgeInsets.all(AppDimensions.spacing20),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.primary.withValues(alpha: 0.1), AppColors.primary.withValues(alpha: 0.02)],
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.1),
+                    AppColors.primary.withValues(alpha: 0.02),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(AppDimensions.radius16),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,9 +75,15 @@ class HelpPage extends StatelessWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           color: AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radius12,
+                          ),
                         ),
-                        child: const Icon(Icons.help_outline_rounded, color: AppColors.primary, size: 24),
+                        child: const Icon(
+                          Icons.help_outline_rounded,
+                          color: AppColors.primary,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: AppDimensions.spacing12),
                       Expanded(
@@ -81,17 +92,17 @@ class HelpPage extends StatelessWidget {
                           children: [
                             Text(
                               'Need Help?',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Find answers to common questions or contact our support team.',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
+                              'Find guidance for the demo and its sample workflows.',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -102,13 +113,15 @@ class HelpPage extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () => _contactSupport(context),
                     icon: const Icon(Icons.email_rounded),
-                    label: const Text('Contact Support'),
+                    label: const Text('Demo support information'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(double.infinity, 48),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radius12,
+                        ),
                       ),
                     ),
                   ),
@@ -147,7 +160,9 @@ class HelpPage extends StatelessWidget {
             color: AppColors.textPrimary,
           ),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radius12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radius12),
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -170,50 +185,19 @@ class HelpPage extends StatelessWidget {
   }
 
   void _contactSupport(BuildContext context) {
-    showModalBottomSheet(
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        margin: const EdgeInsets.all(AppDimensions.spacing16),
-        padding: const EdgeInsets.all(AppDimensions.spacing20),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppDimensions.radius20),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Demo support information'),
+        content: const Text(
+          'This app has no connected support team or external contact address. Contact details in sample profiles are illustrative. Use the FAQ list for help with this demo.',
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Contact Support',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppDimensions.spacing16),
-            const Text(
-              'For demo purposes, support is not available. In the production version, you would be able to:\n\n'
-              '• Send an email to support@agrolink.et\n'
-              '• Call our helpline\n'
-              '• Chat with a support agent\n'
-              '• Submit a support ticket',
-              style: TextStyle(color: AppColors.textSecondary, height: 1.5),
-            ),
-            const SizedBox(height: AppDimensions.spacing20),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimensions.radius12),
-                ),
-              ),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

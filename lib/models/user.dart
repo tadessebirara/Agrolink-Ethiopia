@@ -1,4 +1,4 @@
-import 'user_role.dart';
+﻿import 'user_role.dart';
 
 class User {
   final String id;

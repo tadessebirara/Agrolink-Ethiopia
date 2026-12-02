@@ -7,7 +7,7 @@ class DemoProducts {
   static final List<FarmerProduct> products = [
     FarmerProduct(
       id: 'PROD-001',
-      farmerId: 'FARM-001',
+      farmerId: 'FAR001',
       farmerName: 'Abebe Kebede',
       name: 'White Teff',
       description: 'Quality white teff harvested from selected farmland.',
@@ -21,7 +21,7 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-002',
-      farmerId: 'FARM-002',
+      farmerId: 'FAR002',
       farmerName: 'Mekdes Alemu',
       name: 'Fresh Coffee Beans',
       description: 'Locally produced coffee beans ready for buyers.',
@@ -35,8 +35,8 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-003',
-      farmerId: 'FARM-003',
-      farmerName: 'Dawit Tadesse',
+      farmerId: 'FAR003',
+      farmerName: 'Dawit Tesfaye',
       name: 'Fresh Tomatoes',
       description: 'Freshly harvested tomatoes suitable for local markets.',
       category: ProductCategory.vegetables,
@@ -49,8 +49,8 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-004',
-      farmerId: 'FARM-004',
-      farmerName: 'Hana Bekele',
+      farmerId: 'AGT002',
+      farmerName: 'Hana Getachew',
       name: 'Red Kidney Beans',
       description: 'Clean and well-dried kidney beans for wholesale buyers.',
       category: ProductCategory.pulses,
@@ -63,8 +63,8 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-005',
-      farmerId: 'FARM-005',
-      farmerName: 'Solomon Girma',
+      farmerId: 'SUP001',
+      farmerName: 'Tadesse Mengistu',
       name: 'Natural Honey',
       description: 'Locally harvested natural honey.',
       category: ProductCategory.honey,
@@ -77,8 +77,8 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-006',
-      farmerId: 'FARM-006',
-      farmerName: 'Tigist Worku',
+      farmerId: 'SUP002',
+      farmerName: 'Rahel Worku',
       name: 'Fresh Avocado',
       description: 'Fresh avocados suitable for retailers and wholesalers.',
       category: ProductCategory.fruits,
@@ -91,8 +91,8 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-007',
-      farmerId: 'FARM-007',
-      farmerName: 'Kebede Mulu',
+      farmerId: 'TRD001',
+      farmerName: 'Yonas Haile',
       name: 'Improved Maize',
       description: 'Dry maize grain suitable for food and feed purposes.',
       category: ProductCategory.cereals,
@@ -105,8 +105,8 @@ class DemoProducts {
     ),
     FarmerProduct(
       id: 'PROD-008',
-      farmerId: 'FARM-008',
-      farmerName: 'Marta Tesfaye',
+      farmerId: 'TRD002',
+      farmerName: 'Fatima Ahmed',
       name: 'Fresh Milk',
       description: 'Fresh milk collected from a local dairy farm.',
       category: ProductCategory.dairy,

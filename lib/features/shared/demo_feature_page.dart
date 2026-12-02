@@ -1,8 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
-import '../widgets/demo_banner.dart';
+import 'package:mobile_app/core/widgets/demo_banner.dart';
 
 class DemoFeaturePage extends StatelessWidget {
   final String title;
@@ -42,10 +42,7 @@ class DemoFeaturePage extends StatelessWidget {
               const SizedBox(height: AppDimensions.spacing20),
               Text(title, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: AppDimensions.spacing8),
-              Text(
-                description,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              Text(description, style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: AppDimensions.spacing24),
               Container(
                 width: double.infinity,
@@ -56,8 +53,8 @@ class DemoFeaturePage extends StatelessWidget {
                   border: Border.all(color: AppColors.border),
                 ),
                 child: const Text(
-                  'This feature is part of the demo frontend and will be '
-                  'connected to real data in a later backend integration phase.',
+                  'This screen explains a demo feature. Current sample data is '
+                  'kept in memory on this device and is not sent to a service.',
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,

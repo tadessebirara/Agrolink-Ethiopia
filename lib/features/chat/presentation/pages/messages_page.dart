@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/models/user.dart';
-import '../../../../shared/models/user_role.dart';
-import '../../../../shared/data/demo_users.dart';
-import '../../../../features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/models/user.dart';
+import 'package:mobile_app/models/user_role.dart';
+import 'package:mobile_app/shared/data/demo_users.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
 import '../../../../features/chat/models/chat_message.dart';
 import '../../../../features/chat/data/chat_provider.dart';
 import 'chat_page.dart';
@@ -17,9 +17,16 @@ class MessagesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final chatState = ref.watch(chatProvider);
-    final conversations = chatState.conversations;
     final authState = ref.watch(authProvider);
     final currentUser = authState.currentUser;
+    final conversations = currentUser == null
+        ? const <Conversation>[]
+        : chatState.conversations
+              .where(
+                (conversation) =>
+                    conversation.participantIds.contains(currentUser.id),
+              )
+              .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -48,7 +55,12 @@ class MessagesPage extends ConsumerWidget {
                 itemCount: conversations.length,
                 itemBuilder: (context, index) {
                   final conversation = conversations[index];
-                  return _buildConversationTile(context, ref, conversation, currentUser);
+                  return _buildConversationTile(
+                    context,
+                    ref,
+                    conversation,
+                    currentUser,
+                  );
                 },
               ),
       ),
@@ -69,7 +81,11 @@ class MessagesPage extends ConsumerWidget {
                 color: AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.chat_bubble_outline_rounded, size: 40, color: AppColors.primary),
+              child: const Icon(
+                Icons.chat_bubble_outline_rounded,
+                size: 40,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(height: AppDimensions.spacing20),
             Text(
@@ -129,7 +145,9 @@ class MessagesPage extends ConsumerWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppDimensions.radius12),
         border: Border.all(
-          color: unreadCount > 0 ? color.withValues(alpha: 0.3) : AppColors.border,
+          color: unreadCount > 0
+              ? color.withValues(alpha: 0.3)
+              : AppColors.border,
         ),
       ),
       child: Material(
@@ -154,7 +172,9 @@ class MessagesPage extends ConsumerWidget {
                     CircleAvatar(
                       radius: 26,
                       backgroundColor: color.withValues(alpha: 0.15),
-                      backgroundImage: displayImage != null ? NetworkImage(displayImage) : null,
+                      backgroundImage: displayImage != null
+                          ? NetworkImage(displayImage)
+                          : null,
                       child: displayImage == null
                           ? Icon(role.icon, color: color, size: 24)
                           : null,
@@ -168,9 +188,15 @@ class MessagesPage extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: AppColors.error,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.surface, width: 2),
+                            border: Border.all(
+                              color: AppColors.surface,
+                              width: 2,
+                            ),
                           ),
-                          constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                          constraints: const BoxConstraints(
+                            minWidth: 20,
+                            minHeight: 20,
+                          ),
                           child: Text(
                             unreadCount > 9 ? '9+' : unreadCount.toString(),
                             style: const TextStyle(
@@ -194,10 +220,13 @@ class MessagesPage extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               displayName,
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: unreadCount > 0 ? FontWeight.bold : FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    fontWeight: unreadCount > 0
+                                        ? FontWeight.bold
+                                        : FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -205,9 +234,8 @@ class MessagesPage extends ConsumerWidget {
                           if (lastMessage != null)
                             Text(
                               _formatTime(lastMessage.timestamp),
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: AppColors.textSecondary),
                             ),
                         ],
                       ),
@@ -221,24 +249,32 @@ class MessagesPage extends ConsumerWidget {
                             ),
                             decoration: BoxDecoration(
                               color: role.lightColor,
-                              borderRadius: BorderRadius.circular(AppDimensions.radius6),
+                              borderRadius: BorderRadius.circular(
+                                AppDimensions.radius6,
+                              ),
                             ),
                             child: Text(
                               role.label,
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: color,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: color,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
                           ),
                           const SizedBox(width: AppDimensions.spacing8),
                           Expanded(
                             child: Text(
                               lastMessage?.content ?? 'No messages yet',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: unreadCount > 0 ? AppColors.textPrimary : AppColors.textSecondary,
-                                fontWeight: unreadCount > 0 ? FontWeight.w500 : FontWeight.normal,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: unreadCount > 0
+                                        ? AppColors.textPrimary
+                                        : AppColors.textSecondary,
+                                    fontWeight: unreadCount > 0
+                                        ? FontWeight.w500
+                                        : FontWeight.normal,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -270,15 +306,26 @@ class MessagesPage extends ConsumerWidget {
   void _showSearchDialog(BuildContext context, WidgetRef ref) {
     showSearch(
       context: context,
-      delegate: _ConversationSearchDelegate(ref.read(chatProvider).conversations),
+      delegate: _ConversationSearchDelegate(
+        ref.read(chatProvider).conversations.where((conversation) {
+          final userId = ref.read(currentUserProvider)?.id;
+          return userId != null && conversation.participantIds.contains(userId);
+        }).toList(),
+      ),
     );
   }
 
   void _showNewMessageDialog(BuildContext context, WidgetRef ref) {
     final authState = ref.read(authProvider);
     final currentUser = authState.currentUser;
+    if (currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in to start a demo conversation.')),
+      );
+      return;
+    }
     final availableUsers = DemoUsers.getVerifiedUsers()
-        .where((u) => u.id != currentUser?.id)
+        .where((u) => u.id != currentUser.id)
         .toList();
 
     showModalBottomSheet(
@@ -335,10 +382,16 @@ class MessagesPage extends ConsumerWidget {
                       backgroundColor: color.withValues(alpha: 0.15),
                       child: Icon(role.icon, color: color),
                     ),
-                    title: Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(
+                      user.fullName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(
                       '${role.label} • ${user.location}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     trailing: Container(
                       padding: const EdgeInsets.symmetric(
@@ -347,7 +400,9 @@ class MessagesPage extends ConsumerWidget {
                       ),
                       decoration: BoxDecoration(
                         color: role.lightColor,
-                        borderRadius: BorderRadius.circular(AppDimensions.radius6),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radius6,
+                        ),
                       ),
                       child: Text(
                         role.label,
@@ -360,13 +415,19 @@ class MessagesPage extends ConsumerWidget {
                     ),
                     onTap: () async {
                       Navigator.pop(context);
-                      await ref.read(chatProvider.notifier).startConversation(
-                        currentUserId: currentUser!.id,
-                        otherUserId: user.id,
-                      );
-                      final conversations = ref.read(chatProvider).conversations;
+                      await ref
+                          .read(chatProvider.notifier)
+                          .startConversation(
+                            currentUser: currentUser,
+                            otherUser: user,
+                          );
+                      final conversations = ref
+                          .read(chatProvider)
+                          .conversations;
                       final newConv = conversations.firstWhere(
-                        (c) => c.participantIds.contains(user.id),
+                        (c) =>
+                            c.participantIds.contains(user.id) &&
+                            c.participantIds.contains(currentUser.id),
                       );
                       if (context.mounted) {
                         Navigator.push(
@@ -416,9 +477,19 @@ class _ConversationSearchDelegate extends SearchDelegate<String> {
 
   @override
   Widget buildResults(BuildContext context) {
-    final results = conversations.where((c) =>
-        c.getDisplayName('').toLowerCase().contains(query.toLowerCase()) ||
-        c.lastMessage?.content.toLowerCase().contains(query.toLowerCase()) == true).toList();
+    final results = conversations
+        .where(
+          (c) =>
+              c
+                  .getDisplayName('')
+                  .toLowerCase()
+                  .contains(query.toLowerCase()) ||
+              c.lastMessage?.content.toLowerCase().contains(
+                    query.toLowerCase(),
+                  ) ==
+                  true,
+        )
+        .toList();
 
     return ListView.builder(
       itemCount: results.length,

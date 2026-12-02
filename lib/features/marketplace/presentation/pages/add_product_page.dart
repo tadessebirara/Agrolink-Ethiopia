@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/demo_banner.dart';
-import '../../../../shared/widgets/primary_button.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/widgets/demo_banner.dart';
+import 'package:mobile_app/core/widgets/primary_button.dart';
 import '../../models/farmer_product.dart';
 import '../../models/product_category.dart';
 
 class AddProductPage extends StatefulWidget {
+  final String sellerId;
+  final String sellerName;
+  final String sellerLocation;
   final ValueChanged<FarmerProduct> onSave;
 
-  const AddProductPage({super.key, required this.onSave});
+  const AddProductPage({
+    super.key,
+    required this.sellerId,
+    required this.sellerName,
+    required this.sellerLocation,
+    required this.onSave,
+  });
 
   @override
   State<AddProductPage> createState() => _AddProductPageState();
@@ -73,15 +82,17 @@ class _AddProductPageState extends State<AddProductPage> {
 
     final product = FarmerProduct(
       id: 'PROD-${DateTime.now().microsecondsSinceEpoch}',
-      farmerId: 'FARMER-DEMO-001',
-      farmerName: 'Demo Farmer',
+      farmerId: widget.sellerId,
+      farmerName: widget.sellerName,
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim(),
       category: _selectedCategory,
       quantity: double.parse(_quantityController.text.trim()),
       unit: _selectedUnit,
       pricePerUnit: double.parse(_priceController.text.trim()),
-      location: _locationController.text.trim(),
+      location: _locationController.text.trim().isEmpty
+          ? widget.sellerLocation
+          : _locationController.text.trim(),
       availability: _availability,
       createdAt: DateTime.now(),
     );

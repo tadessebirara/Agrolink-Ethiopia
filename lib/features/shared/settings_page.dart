@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/widgets/primary_button.dart';
-import '../../../../shared/pages/profile_page.dart';
-import '../../../../shared/pages/help_page.dart';
-import '../../../../features/authentication/data/auth_provider.dart';
-import '../../../../features/authentication/presentation/pages/splash_screen.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/core/widgets/primary_button.dart';
+import 'package:mobile_app/features/shared/profile_page.dart';
+import 'package:mobile_app/features/shared/help_page.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/features/authentication/presentation/pages/splash_screen.dart';
+import 'package:mobile_app/core/localization/language_provider.dart';
+import 'package:mobile_app/features/shared/preferences_provider.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
     final authState = ref.watch(authProvider);
     final user = authState.currentUser;
+    final locale = ref.watch(appLocaleProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -46,7 +48,7 @@ class SettingsPage extends ConsumerWidget {
                 icon: Icons.security_rounded,
                 title: 'Password & Security',
                 subtitle: 'Change password, enable 2FA',
-                onTap: () => _showComingSoon(context),
+                onTap: () => _showSecurityInfo(context),
               ),
               _buildSettingsTile(
                 icon: Icons.notifications_rounded,
@@ -54,7 +56,9 @@ class SettingsPage extends ConsumerWidget {
                 subtitle: 'Manage notification preferences',
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const NotificationsSettingsPage()),
+                  MaterialPageRoute(
+                    builder: (_) => const NotificationsSettingsPage(),
+                  ),
                 ),
               ),
             ],
@@ -63,22 +67,28 @@ class SettingsPage extends ConsumerWidget {
             _buildSettingsTile(
               icon: Icons.language_rounded,
               title: 'Language',
-              subtitle: 'English, Amharic, Afaan Oromoo',
-              trailing: const Text('English', style: TextStyle(color: AppColors.textSecondary)),
-              onTap: () => _showLanguageDialog(context),
+              subtitle: 'Choose the language used in this demo',
+              trailing: Text(
+                locale.languageCode == 'am' ? 'አማርኛ' : 'English',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              onTap: () => _showLanguageDialog(context, ref, locale),
             ),
             _buildSettingsTile(
               icon: Icons.dark_mode_rounded,
               title: 'Theme',
-              subtitle: 'Light, Dark, System default',
-              trailing: const Text('Light', style: TextStyle(color: AppColors.textSecondary)),
-              onTap: () => _showComingSoon(context),
+              subtitle: 'The demo currently uses a light appearance',
+              trailing: const Text(
+                'Light',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              onTap: () => _showThemeInfo(context),
             ),
             _buildSettingsTile(
               icon: Icons.data_usage_rounded,
               title: 'Data Usage',
               subtitle: 'Manage data and storage',
-              onTap: () => _showComingSoon(context),
+              onTap: () => _showDataUsageInfo(context),
             ),
 
             _buildSectionHeader(context, 'App'),
@@ -101,13 +111,21 @@ class SettingsPage extends ConsumerWidget {
               icon: Icons.privacy_tip_rounded,
               title: 'Privacy Policy',
               subtitle: 'Read our privacy policy',
-              onTap: () => _showComingSoon(context),
+              onTap: () => _showInformationDialog(
+                context,
+                'Privacy in this demo',
+                'This demo keeps sample actions in memory on this device. Avoid entering real private, financial, or health information. No backend account or cloud storage is connected.',
+              ),
             ),
             _buildSettingsTile(
               icon: Icons.description_rounded,
               title: 'Terms of Service',
               subtitle: 'Read our terms of service',
-              onTap: () => _showComingSoon(context),
+              onTap: () => _showInformationDialog(
+                context,
+                'Demo terms',
+                'AgroLink is shown here as a non-production demo. Listings, requests, messages, and profile updates are simulated and do not create real orders, payments, or service commitments.',
+              ),
             ),
 
             const SizedBox(height: AppDimensions.spacing24),
@@ -121,9 +139,9 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: AppDimensions.spacing12),
               TextButton(
-                onPressed: () => _confirmDeleteAccount(context),
+                onPressed: () => _confirmDeleteAccount(context, ref),
                 child: Text(
-                  'Delete Account',
+                  'Reset Demo Session',
                   style: TextStyle(
                     color: AppColors.error,
                     fontWeight: FontWeight.w600,
@@ -182,12 +200,11 @@ class SettingsPage extends ConsumerWidget {
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppColors.textSecondary,
-        ),
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
       ),
-      trailing: trailing ?? const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+      trailing:
+          trailing ??
+          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.spacing12,
@@ -199,38 +216,52 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  void _showLanguageDialog(BuildContext context) {
-    showDialog(
+  void _showLanguageDialog(
+    BuildContext context,
+    WidgetRef ref,
+    Locale currentLocale,
+  ) {
+    showDialog<Locale>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Select Language'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildLanguageOption(context, 'English', 'en', true),
-            _buildLanguageOption(context, 'አማርኛ', 'am', false),
-            _buildLanguageOption(context, 'Afaan Oromoo', 'om', false),
+            _buildLanguageOption(
+              dialogContext,
+              'English',
+              const Locale('en'),
+              currentLocale,
+            ),
+            _buildLanguageOption(
+              dialogContext,
+              '\u12a0\u121b\u122d\u129b',
+              const Locale('am'),
+              currentLocale,
+            ),
           ],
         ),
       ),
-    );
+    ).then((locale) {
+      if (locale != null && context.mounted) {
+        ref.read(appLocaleProvider.notifier).state = locale;
+      }
+    });
   }
 
-  Widget _buildLanguageOption(BuildContext context, String name, String code, bool isSelected) {
-    return ListTile(
-      title: Text(name),
-      trailing: isSelected ? const Icon(Icons.check, color: AppColors.primary) : null,
-      onTap: () {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Language set to $name (demo)'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      },
-    );
-  }
+  Widget _buildLanguageOption(
+    BuildContext context,
+    String name,
+    Locale locale,
+    Locale currentLocale,
+  ) => ListTile(
+    title: Text(name),
+    trailing: locale.languageCode == currentLocale.languageCode
+        ? const Icon(Icons.check, color: AppColors.primary)
+        : null,
+    onTap: () => Navigator.pop(context, locale),
+  );
 
   void _showAboutDialog(BuildContext context) {
     showAboutDialog(
@@ -261,11 +292,40 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Coming soon (demo)'),
-        behavior: SnackBarBehavior.floating,
+  void _showSecurityInfo(BuildContext context) => _showInformationDialog(
+    context,
+    'Demo sign-in security',
+    'The demo does not store passwords or connect to an authentication service. Password input is only checked for a minimum length and cannot be changed here.',
+  );
+
+  void _showThemeInfo(BuildContext context) => _showInformationDialog(
+    context,
+    'Appearance',
+    'This demo uses a consistent light color palette across role dashboards and workflows.',
+  );
+
+  void _showDataUsageInfo(BuildContext context) => _showInformationDialog(
+    context,
+    'Data and storage',
+    'Demo profile updates, listings, messages, and requests are held in memory and reset when the app session ends. Images may load from the internet; no image upload is available in this demo.',
+  );
+
+  void _showInformationDialog(
+    BuildContext context,
+    String title,
+    String message,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }
@@ -301,35 +361,33 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  void _confirmDeleteAccount(BuildContext context) {
-    showDialog(
+  void _confirmDeleteAccount(BuildContext context, WidgetRef ref) {
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Account'),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset demo session'),
         content: const Text(
-          'This action is irreversible. All your data will be permanently deleted. '
-          'Are you sure you want to continue?',
+          'This ends the current temporary demo profile and returns to the welcome screen. It does not delete a real account or server data.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Account deletion coming soon (demo)'),
-                  behavior: SnackBarBehavior.floating,
-                ),
+              Navigator.pop(dialogContext);
+              ref.read(authProvider.notifier).reset();
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute<void>(builder: (_) => const SplashScreen()),
+                (route) => false,
               );
             },
-            style: ElevatedButton.styleFrom(
+            style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: const Text('End demo session'),
           ),
         ],
       ),
@@ -337,22 +395,62 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-class NotificationsSettingsPage extends StatelessWidget {
+class NotificationsSettingsPage extends ConsumerStatefulWidget {
   const NotificationsSettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final toggles = [
-      _NotificationToggle('Push Notifications', 'Receive push notifications', true),
-      _NotificationToggle('New Messages', 'Get notified of new chat messages', true),
-      _NotificationToggle('Order Updates', 'Track your orders and deliveries', true),
-      _NotificationToggle('Expert Replies', 'When experts answer your questions', true),
-      _NotificationToggle('Market Prices', 'Daily price updates for your crops', false),
-      _NotificationToggle('Weather Alerts', 'Weather warnings for your area', true),
-      _NotificationToggle('Weekly Digest', 'Summary of your week on AgroLink', false),
-      _NotificationToggle('Promotions', 'Special offers and announcements', false),
-    ];
+  ConsumerState<NotificationsSettingsPage> createState() =>
+      _NotificationsSettingsPageState();
+}
 
+class _NotificationsSettingsPageState
+    extends ConsumerState<NotificationsSettingsPage> {
+  static const toggles = [
+    _NotificationToggle(
+      'push',
+      'Push Notifications',
+      'Receive push notifications',
+    ),
+    _NotificationToggle(
+      'messages',
+      'New Messages',
+      'Get notified of new chat messages',
+    ),
+    _NotificationToggle(
+      'orders',
+      'Order Updates',
+      'Track your orders and deliveries',
+    ),
+    _NotificationToggle(
+      'expert_replies',
+      'Expert Replies',
+      'When experts answer your questions',
+    ),
+    _NotificationToggle(
+      'market_prices',
+      'Market Prices',
+      'Daily price updates for your crops',
+    ),
+    _NotificationToggle(
+      'weather',
+      'Weather Alerts',
+      'Weather warnings for your area',
+    ),
+    _NotificationToggle(
+      'weekly_digest',
+      'Weekly Digest',
+      'Summary of your week on AgroLink',
+    ),
+    _NotificationToggle(
+      'promotions',
+      'Promotions',
+      'Special offers and announcements',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = ref.watch(demoNotificationPreferencesProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -365,30 +463,48 @@ class NotificationsSettingsPage extends StatelessWidget {
       body: SafeArea(
         child: ListView.builder(
           padding: const EdgeInsets.all(AppDimensions.spacing16),
-          itemCount: toggles.length,
+          itemCount: toggles.length + 1,
           itemBuilder: (context, index) {
-            final toggle = toggles[index];
-            return StatefulBuilder(
-              builder: (context, setState) => Container(
-                margin: const EdgeInsets.only(bottom: AppDimensions.spacing12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppDimensions.radius12),
-                  border: Border.all(color: AppColors.border),
+            if (index == 0) {
+              return const Padding(
+                padding: EdgeInsets.only(bottom: AppDimensions.spacing16),
+                child: Text(
+                  'Choose the sample updates shown by this demo. Changes stay in memory for this session.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    height: 1.45,
+                  ),
                 ),
-                child: SwitchListTile(
-                  title: Text(
-                    toggle.title,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
+              );
+            }
+            final toggle = toggles[index - 1];
+            return Container(
+              margin: const EdgeInsets.only(bottom: AppDimensions.spacing12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: SwitchListTile(
+                title: Text(
+                  toggle.title,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                subtitle: Text(
+                  toggle.subtitle,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
                   ),
-                  subtitle: Text(
-                    toggle.subtitle,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  ),
-                  value: toggle.value,
-                  onChanged: (value) => setState(() => toggle.value = value),
-                  activeThumbColor: AppColors.primary,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: AppDimensions.spacing16),
+                ),
+                value: preferences[toggle.key] ?? false,
+                onChanged: (value) {
+                  ref.read(demoNotificationPreferencesProvider.notifier).state =
+                      {...preferences, toggle.key: value};
+                },
+                activeThumbColor: AppColors.primary,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.spacing16,
                 ),
               ),
             );
@@ -400,16 +516,9 @@ class NotificationsSettingsPage extends StatelessWidget {
 }
 
 class _NotificationToggle {
+  final String key;
   final String title;
   final String subtitle;
-  bool value;
 
-  _NotificationToggle(this.title, this.subtitle, this.value);
-}
-
-class _FAQItem {
-  final String question;
-  final String answer;
-
-  const _FAQItem(this.question, this.answer);
+  const _NotificationToggle(this.key, this.title, this.subtitle);
 }

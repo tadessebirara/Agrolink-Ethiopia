@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/models/user_role.dart';
-import '../../../../shared/widgets/primary_button.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/models/user_role.dart';
+import 'package:mobile_app/core/widgets/primary_button.dart';
 import 'signup_form_page.dart';
 
 class RoleSelectionPage extends StatefulWidget {
@@ -26,54 +26,90 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
       role: UserRole.farmer,
       title: 'Farmer',
       subtitle: 'Grow & sell crops, livestock',
-      description: 'Cultivate land, raise animals, sell produce, get expert advice, buy inputs',
+      description:
+          'Cultivate land, raise animals, sell produce, get expert advice, buy inputs',
       icon: Icons.agriculture_rounded,
-      benefits: ['Marketplace access', 'Expert consultations', 'Input suppliers', 'Direct buyers'],
+      benefits: [
+        'Marketplace access',
+        'Expert consultations',
+        'Input suppliers',
+        'Direct buyers',
+      ],
       estimatedUsers: '2.1M+ farmers',
     ),
     _RoleCardData(
       role: UserRole.agent,
       subtitle: 'Support farmers in the field',
       title: 'Field Agent',
-      description: 'Register farmers, conduct field visits, coordinate with experts, submit reports',
+      description:
+          'Register farmers, conduct field visits, coordinate with experts, submit reports',
       icon: Icons.support_agent_rounded,
-      benefits: ['Farmer management', 'Field visit scheduling', 'Expert coordination', 'Analytics dashboard'],
+      benefits: [
+        'Farmer management',
+        'Field visit scheduling',
+        'Expert coordination',
+        'Analytics dashboard',
+      ],
       estimatedUsers: '5,000+ agents',
     ),
     _RoleCardData(
       role: UserRole.supplier,
       subtitle: 'Sell farm inputs & equipment',
       title: 'Supplier',
-      description: 'List seeds, fertilizers, equipment, manage inventory, fulfill orders',
+      description:
+          'List seeds, fertilizers, equipment, manage inventory, fulfill orders',
       icon: Icons.storefront_rounded,
-      benefits: ['Inventory management', 'Order fulfillment', 'Farmer/buyer chat', 'Sales analytics'],
+      benefits: [
+        'Inventory management',
+        'Order fulfillment',
+        'Farmer/buyer chat',
+        'Sales analytics',
+      ],
       estimatedUsers: '1,200+ suppliers',
     ),
     _RoleCardData(
       role: UserRole.trader,
       subtitle: 'Trade agricultural products',
       title: 'Trader',
-      description: 'Buy from farmers, sell to buyers, manage trades, access market prices',
+      description:
+          'Buy from farmers, sell to buyers, manage trades, access market prices',
       icon: Icons.local_shipping_rounded,
-      benefits: ['Marketplace access', 'Trade management', 'Price intelligence', 'Logistics coordination'],
+      benefits: [
+        'Marketplace access',
+        'Trade management',
+        'Price intelligence',
+        'Logistics coordination',
+      ],
       estimatedUsers: '800+ traders',
     ),
     _RoleCardData(
       role: UserRole.expert,
       subtitle: 'Provide professional advice',
       title: 'Agricultural Expert',
-      description: 'Answer farmer questions, conduct consultations, share knowledge',
+      description:
+          'Answer farmer questions, conduct consultations, share knowledge',
       icon: Icons.science_rounded,
-      benefits: ['Consultation platform', 'Knowledge sharing', 'Farmer network', 'Professional profile'],
+      benefits: [
+        'Consultation platform',
+        'Knowledge sharing',
+        'Farmer network',
+        'Professional profile',
+      ],
       estimatedUsers: '300+ experts',
     ),
     _RoleCardData(
       role: UserRole.buyer,
       subtitle: 'Buy agricultural products',
       title: 'Buyer',
-      description: 'Source products directly, place orders, track deliveries, manage procurement',
+      description:
+          'Source products directly, place orders, track deliveries, manage procurement',
       icon: Icons.shopping_basket_rounded,
-      benefits: ['Direct sourcing', 'Order tracking', 'Supplier chat', 'Procurement analytics'],
+      benefits: [
+        'Direct sourcing',
+        'Order tracking',
+        'Supplier chat',
+        'Procurement analytics',
+      ],
       estimatedUsers: '400+ buyers',
     ),
   ];
@@ -130,7 +166,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -178,10 +217,13 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spacing16),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.spacing16,
+              ),
               sliver: SliverList.separated(
                 itemCount: _roles.length,
-                separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.spacing12),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppDimensions.spacing12),
                 itemBuilder: (context, index) {
                   final roleData = _roles[index];
                   final isSelected = _selectedRole == roleData.role;
@@ -276,17 +318,17 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
     );
 
     final staggerDelay = widget.index * 100;
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: widget.staggerController,
-      curve: Interval(
-        staggerDelay / 1000,
-        (staggerDelay + 400) / 1000,
-        curve: Curves.easeOutCubic,
-      ),
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: widget.staggerController,
+            curve: Interval(
+              staggerDelay / 1000,
+              (staggerDelay + 400) / 1000,
+              curve: Curves.easeOutCubic,
+            ),
+          ),
+        );
 
     _fadeAnimation = CurvedAnimation(
       parent: widget.staggerController,
@@ -371,7 +413,9 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radius12,
+                            ),
                             border: Border.all(
                               color: roleData.role.color.withValues(alpha: 0.3),
                             ),
@@ -389,18 +433,20 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                             children: [
                               Text(
                                 roleData.title,
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 roleData.subtitle,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: roleData.role.color,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: roleData.role.color,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                               ),
                             ],
                           ),
@@ -411,14 +457,22 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                           height: 24,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: isSelected ? roleData.role.color : Colors.transparent,
+                            color: isSelected
+                                ? roleData.role.color
+                                : Colors.transparent,
                             border: Border.all(
-                              color: isSelected ? roleData.role.color : AppColors.border,
+                              color: isSelected
+                                  ? roleData.role.color
+                                  : AppColors.border,
                               width: 2,
                             ),
                           ),
                           child: isSelected
-                              ? const Icon(Icons.check, color: Colors.white, size: 16)
+                              ? const Icon(
+                                  Icons.check,
+                                  color: Colors.white,
+                                  size: 16,
+                                )
                               : null,
                         ),
                       ],
@@ -445,7 +499,9 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                             color: isSelected
                                 ? roleData.role.lightColor
                                 : AppColors.background,
-                            borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radius8,
+                            ),
                             border: Border.all(
                               color: isSelected
                                   ? roleData.role.color.withValues(alpha: 0.3)
@@ -454,14 +510,15 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                           ),
                           child: Text(
                             benefit,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: isSelected
-                                  ? roleData.role.color
-                                  : AppColors.textSecondary,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: isSelected
+                                      ? roleData.role.color
+                                      : AppColors.textSecondary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
                           ),
                         );
                       }).toList(),
@@ -477,9 +534,8 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                         const SizedBox(width: 4),
                         Text(
                           roleData.estimatedUsers,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: AppColors.textSecondary),
                         ),
                         const Spacer(),
                         if (isSelected)
@@ -490,14 +546,17 @@ class _AnimatedRoleCardState extends State<_AnimatedRoleCard>
                             ),
                             decoration: BoxDecoration(
                               color: roleData.role.color,
-                              borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                              borderRadius: BorderRadius.circular(
+                                AppDimensions.radius8,
+                              ),
                             ),
                             child: Text(
                               'Selected',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
                           ),
                       ],

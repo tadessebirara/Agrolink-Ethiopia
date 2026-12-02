@@ -1,19 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/primary_button.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/widgets/primary_button.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import '../../models/expert_consultation.dart';
+import '../providers/consultation_provider.dart';
+import 'ask_expert_page.dart';
 import '../../models/agricultural_expert.dart';
 import '../../models/expert_specialization.dart';
+import 'package:mobile_app/features/agent/farmers/models/agent_farmer.dart';
+import 'package:mobile_app/features/agent/theme/agent_colors.dart';
 
-class ExpertDetailsPage extends StatelessWidget {
+class ExpertDetailsPage extends ConsumerWidget {
   final Expert expert;
+  final AgentFarmer? assistedFarmer;
 
-  const ExpertDetailsPage({super.key, required this.expert});
+  const ExpertDetailsPage({
+    super.key,
+    required this.expert,
+    this.assistedFarmer,
+  });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: assistedFarmer == null
+          ? AppColors.background
+          : AgentColors.background,
       appBar: AppBar(
         title: const Text('Expert Profile'),
         backgroundColor: AppColors.surface,
@@ -58,15 +72,31 @@ class ExpertDetailsPage extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             PrimaryButton(
-              label: 'Contact Expert',
+              label: 'Ask a question',
               icon: Icons.chat_outlined,
               isExpanded: true,
-              onPressed: () => _contactExpert(context),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ExpertQuestionPage(
+                    expert: expert,
+                    assistedFarmer: assistedFarmer,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _requestConsultation(context, ref),
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const Text('Request a consultation'),
+              ),
             ),
             const SizedBox(height: 12),
             const Center(
               child: Text(
-                'Contact functionality will be connected in a future integration.',
+                'Demo requests are saved on this device. No payment or external message is sent.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -254,13 +284,47 @@ class ExpertDetailsPage extends StatelessWidget {
     );
   }
 
-  void _contactExpert(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Expert contact will be available after backend integration.',
+  Future<void> _requestConsultation(BuildContext context, WidgetRef ref) async {
+    final actor = ref.read(currentUserProvider);
+    final assisted = actor?.role.isAgent == true ? assistedFarmer : null;
+    if (actor == null ||
+        !(actor.role.isFarmer || (actor.role.isAgent && assisted != null))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Choose an assigned farmer before requesting support.'),
         ),
-      ),
+      );
+      return;
+    }
+
+    final details = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (_) =>
+          _ConsultationRequestDialog(assistedFarmerName: assisted?.fullName),
+    );
+    if (details == null || !context.mounted) return;
+
+    final farmerId = assisted?.id ?? actor.id;
+    final farmerName = assisted?.fullName ?? actor.fullName;
+
+    ref
+        .read(consultationsProvider.notifier)
+        .add(
+          ExpertConsultation(
+            id: 'CONS-${DateTime.now().microsecondsSinceEpoch}',
+            farmerId: farmerId,
+            farmerName: farmerName,
+            expertId: expert.id,
+            expertName: expert.fullName,
+            topic: details['topic']!,
+            description: details['description']!,
+            requestedAt: DateTime.now(),
+            assistedByAgentId: assisted == null ? null : actor.id,
+            farmerApprovalAt: assisted == null ? null : DateTime.now(),
+          ),
+        );
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Demo consultation request sent.')),
     );
   }
 
@@ -277,4 +341,98 @@ class ExpertDetailsPage extends StatelessWidget {
 
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
+}
+
+class _ConsultationRequestDialog extends StatefulWidget {
+  final String? assistedFarmerName;
+
+  const _ConsultationRequestDialog({this.assistedFarmerName});
+
+  @override
+  State<_ConsultationRequestDialog> createState() =>
+      _ConsultationRequestDialogState();
+}
+
+class _ConsultationRequestDialogState
+    extends State<_ConsultationRequestDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _topicController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  bool _consentGiven = false;
+
+  @override
+  void dispose() {
+    _topicController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(
+      widget.assistedFarmerName == null
+          ? 'Request consultation'
+          : 'Request for ${widget.assistedFarmerName}',
+    ),
+    content: Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextFormField(
+            controller: _topicController,
+            decoration: const InputDecoration(labelText: 'Topic'),
+            validator: (value) =>
+                value == null || value.trim().isEmpty ? 'Enter a topic.' : null,
+          ),
+          if (widget.assistedFarmerName != null)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _consentGiven,
+              onChanged: (value) =>
+                  setState(() => _consentGiven = value ?? false),
+              title: const Text('Farmer approved this request'),
+            ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _descriptionController,
+            minLines: 2,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              labelText: 'Describe what help you need',
+              alignLabelWithHint: true,
+            ),
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Add a short description.'
+                : null,
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: () {
+          if (!_formKey.currentState!.validate()) return;
+          if (widget.assistedFarmerName != null && !_consentGiven) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Confirm the farmer’s approval first.'),
+              ),
+            );
+            return;
+          }
+          Navigator.pop(context, {
+            'topic': _topicController.text.trim(),
+            'description': _descriptionController.text.trim(),
+          });
+        },
+        child: const Text('Send request'),
+      ),
+    ],
+  );
 }

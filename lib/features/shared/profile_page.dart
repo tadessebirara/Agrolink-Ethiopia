@@ -1,13 +1,101 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/models/user.dart';
-import '../../../../shared/models/user_role.dart';
-import '../../../../shared/widgets/primary_button.dart';
-import '../../../../features/authentication/data/auth_provider.dart';
-import '../../../../features/authentication/presentation/pages/splash_screen.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/models/user.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/features/authentication/presentation/pages/splash_screen.dart';
+import 'package:mobile_app/core/localization/language_provider.dart';
+import 'package:mobile_app/features/shared/notifications_page.dart';
+
+class _EditProfileDialog extends StatefulWidget {
+  final User user;
+
+  const _EditProfileDialog({required this.user});
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _nameController = TextEditingController(
+    text: widget.user.fullName,
+  );
+  late final _phoneController = TextEditingController(
+    text: widget.user.phoneNumber,
+  );
+  late final _locationController = TextEditingController(
+    text: widget.user.location,
+  );
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.pop(
+      context,
+      widget.user.copyWith(
+        fullName: _nameController.text,
+        phoneNumber: _phoneController.text,
+        location: _locationController.text,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Edit profile'),
+    content: Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _nameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Full name'),
+              validator: _required,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(labelText: 'Phone number'),
+              validator: _required,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _locationController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Location'),
+              validator: _required,
+            ),
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: _save, child: const Text('Save')),
+    ],
+  );
+
+  String? _required(String? value) => value == null || value.trim().isEmpty
+      ? 'Please fill in this field.'
+      : null;
+}
 
 class ProfilePage extends ConsumerWidget {
   final User user;
@@ -16,6 +104,7 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider) ?? this.user;
     final textTheme = Theme.of(context).textTheme;
     final color = user.role.color;
     final lightColor = user.role.lightColor;
@@ -40,7 +129,10 @@ class ProfilePage extends ConsumerWidget {
                 padding: const EdgeInsets.all(AppDimensions.spacing20),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [color.withValues(alpha: 0.1), color.withValues(alpha: 0.02)],
+                    colors: [
+                      color.withValues(alpha: 0.1),
+                      color.withValues(alpha: 0.02),
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -81,7 +173,10 @@ class ProfilePage extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 color: color,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.surface, width: 3),
+                                border: Border.all(
+                                  color: AppColors.surface,
+                                  width: 3,
+                                ),
                               ),
                               child: const Icon(
                                 Icons.verified,
@@ -108,7 +203,9 @@ class ProfilePage extends ConsumerWidget {
                       ),
                       decoration: BoxDecoration(
                         color: lightColor,
-                        borderRadius: BorderRadius.circular(AppDimensions.radius20),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radius20,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -130,9 +227,17 @@ class ProfilePage extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _buildInfoChip(Icons.phone_rounded, user.phoneNumber, color),
+                        _buildInfoChip(
+                          Icons.phone_rounded,
+                          user.phoneNumber,
+                          color,
+                        ),
                         const SizedBox(width: AppDimensions.spacing12),
-                        _buildInfoChip(Icons.location_on_rounded, user.location, color),
+                        _buildInfoChip(
+                          Icons.location_on_rounded,
+                          user.location,
+                          color,
+                        ),
                       ],
                     ),
                   ],
@@ -142,20 +247,19 @@ class ProfilePage extends ConsumerWidget {
               const SizedBox(height: AppDimensions.spacing24),
 
               // Account Info Section
-              _buildSectionCard(
-                context,
-                'Account Information',
-                [
-                  _buildInfoRow('Email', user.email),
-                  _buildInfoRow('Role', user.role.label),
-                  _buildInfoRow('Member Since', _formatDate(user.createdAt)),
-                  _buildInfoRow('Last Active', user.lastLoginAt != null
+              _buildSectionCard(context, 'Account Information', [
+                _buildInfoRow('Email', user.email),
+                _buildInfoRow('Role', user.role.label),
+                _buildInfoRow('Member Since', _formatDate(user.createdAt)),
+                _buildInfoRow(
+                  'Last Active',
+                  user.lastLoginAt != null
                       ? _formatDateTime(user.lastLoginAt!)
-                      : 'Never'),
-                  _buildInfoRow('Status', user.isActive ? 'Active' : 'Inactive'),
-                  _buildInfoRow('Verified', user.isVerified ? 'Yes' : 'No'),
-                ],
-              ),
+                      : 'Never',
+                ),
+                _buildInfoRow('Status', user.isActive ? 'Active' : 'Inactive'),
+                _buildInfoRow('Verified', user.isVerified ? 'Yes' : 'No'),
+              ]),
 
               const SizedBox(height: AppDimensions.spacing16),
 
@@ -164,67 +268,65 @@ class ProfilePage extends ConsumerWidget {
                 _buildSectionCard(
                   context,
                   '${user.role.label} Details',
-                  user.roleSpecificData.entries.map((e) =>
-                      _buildInfoRow(_formatKey(e.key), e.value.toString())).toList(),
+                  user.roleSpecificData.entries
+                      .map(
+                        (e) => _buildInfoRow(
+                          _formatKey(e.key),
+                          e.value.toString(),
+                        ),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: AppDimensions.spacing16),
               ],
 
               // Actions
-              _buildSectionCard(
-                context,
-                'Actions',
-                [
-                  _buildActionTile(
-                    Icons.edit_rounded,
-                    'Edit Profile',
-                    'Update your personal information',
-                    () => _editProfile(context, user),
-                  ),
-                  _buildActionTile(
-                    Icons.security_rounded,
-                    'Change Password',
-                    'Update your account password',
-                    () => _changePassword(context),
-                  ),
-                  _buildActionTile(
-                    Icons.notifications_rounded,
-                    'Notifications',
-                    'Manage notification preferences',
-                    () => _notificationSettings(context),
-                  ),
-                  _buildActionTile(
-                    Icons.language_rounded,
-                    'Language',
-                    'Change app language',
-                    () => _languageSettings(context),
-                  ),
-                ],
-              ),
+              _buildSectionCard(context, 'Actions', [
+                _buildActionTile(
+                  Icons.edit_rounded,
+                  'Edit Profile',
+                  'Update your personal information',
+                  () => _editProfile(context, user, ref),
+                ),
+                _buildActionTile(
+                  Icons.security_rounded,
+                  'Change Password',
+                  'Update your account password',
+                  () => _changePassword(context),
+                ),
+                _buildActionTile(
+                  Icons.notifications_rounded,
+                  'Notifications',
+                  'View your demo updates',
+                  () => _notificationSettings(context),
+                ),
+                _buildActionTile(
+                  Icons.language_rounded,
+                  'Language',
+                  'Change app language',
+                  () => _languageSettings(context, ref),
+                ),
+              ]),
 
               const SizedBox(height: AppDimensions.spacing16),
 
               // Danger Zone
-              _buildSectionCard(
-                context,
-                'Danger Zone',
-                [
-                  _buildActionTile(
-                    Icons.logout_rounded,
-                    'Logout',
-                    'Sign out of your account',
-                    () => _logout(context, ref),
-                    isDestructive: true,
-                  ),
-                  _buildActionTile(
-                    Icons.delete_forever_rounded,
-                    'Delete Account',
-                    'Permanently delete your account',
-                    () => _deleteAccount(context),
-                    isDestructive: true,
-                  ),
-                ],
-              ),
+              _buildSectionCard(context, 'Danger Zone', [
+                _buildActionTile(
+                  Icons.logout_rounded,
+                  'Logout',
+                  'Sign out of your account',
+                  () => _logout(context, ref),
+                  isDestructive: true,
+                ),
+                _buildActionTile(
+                  Icons.delete_forever_rounded,
+                  'Reset Demo Session',
+                  'End this temporary demo profile',
+                  () => _deleteAccount(context, ref),
+                  isDestructive: true,
+                ),
+              ]),
             ],
           ),
         ),
@@ -349,17 +451,11 @@ class ProfilePage extends ConsumerWidget {
       leading: Icon(icon, color: iconColor),
       title: Text(
         title,
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          color: color,
-        ),
+        style: TextStyle(fontWeight: FontWeight.w500, color: color),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppColors.textSecondary,
-        ),
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
       ),
       trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
       onTap: onTap,
@@ -372,8 +468,18 @@ class ProfilePage extends ConsumerWidget {
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
@@ -383,58 +489,107 @@ class ProfilePage extends ConsumerWidget {
   }
 
   String _formatKey(String key) {
-    return key.split('_').map((w) => w[0].toUpperCase() + w.substring(1)).join(' ');
+    return key
+        .split('_')
+        .map((w) => w[0].toUpperCase() + w.substring(1))
+        .join(' ');
   }
 
-  void _editProfile(BuildContext context, User user) {
+  Future<void> _editProfile(
+    BuildContext context,
+    User user,
+    WidgetRef ref,
+  ) async {
+    final updated = await showDialog<User>(
+      context: context,
+      builder: (_) => _EditProfileDialog(user: user),
+    );
+    if (updated == null || !context.mounted) return;
+    final saved = ref
+        .read(authProvider.notifier)
+        .updateProfile(
+          fullName: updated.fullName,
+          phoneNumber: updated.phoneNumber,
+          location: updated.location,
+        );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Edit profile coming soon (demo)'),
-        behavior: SnackBarBehavior.floating,
+      SnackBar(
+        content: Text(
+          saved
+              ? 'Profile updated for this demo session.'
+              : 'Profile could not be updated.',
+        ),
       ),
     );
   }
 
   void _changePassword(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Change password coming soon (demo)'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _notificationSettings(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Notification settings coming soon (demo)'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _languageSettings(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Language'),
-        children: [
-          SimpleDialogOption(
+      builder: (context) => AlertDialog(
+        title: const Text('Demo sign-in security'),
+        content: const Text(
+          'This app uses simulated sign-in and does not store passwords. The password field only checks demo input, so there is no password to change.',
+        ),
+        actions: [
+          TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('English'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('አማርኛ'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Afaan Oromoo'),
+            child: const Text('Close'),
           ),
         ],
       ),
     );
   }
+
+  void _notificationSettings(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationsPage()));
+  }
+
+  void _languageSettings(BuildContext context, WidgetRef ref) {
+    final currentLocale = ref.read(appLocaleProvider);
+    showDialog<Locale>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Language'),
+        children: [
+          _profileLanguageOption(
+            dialogContext,
+            'English',
+            const Locale('en'),
+            currentLocale,
+          ),
+          _profileLanguageOption(
+            dialogContext,
+            '\u12a0\u121b\u122d\u129b',
+            const Locale('am'),
+            currentLocale,
+          ),
+        ],
+      ),
+    ).then((locale) {
+      if (locale != null && context.mounted) {
+        ref.read(appLocaleProvider.notifier).state = locale;
+      }
+    });
+  }
+
+  Widget _profileLanguageOption(
+    BuildContext context,
+    String label,
+    Locale locale,
+    Locale currentLocale,
+  ) => SimpleDialogOption(
+    onPressed: () => Navigator.pop(context, locale),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        if (locale.languageCode == currentLocale.languageCode)
+          const Icon(Icons.check, color: AppColors.primary),
+      ],
+    ),
+  );
 
   void _logout(BuildContext context, WidgetRef ref) {
     showDialog(
@@ -467,35 +622,33 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  void _deleteAccount(BuildContext context) {
-    showDialog(
+  void _deleteAccount(BuildContext context, WidgetRef ref) {
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Account'),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset demo session'),
         content: const Text(
-          'This action is irreversible. All your data will be permanently deleted. '
-          'Are you sure you want to continue?',
+          'This ends the current temporary demo profile. It does not delete a real account or server data.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Account deletion coming soon (demo)'),
-                  behavior: SnackBarBehavior.floating,
-                ),
+              Navigator.pop(dialogContext);
+              ref.read(authProvider.notifier).reset();
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute<void>(builder: (_) => const SplashScreen()),
+                (route) => false,
               );
             },
-            style: ElevatedButton.styleFrom(
+            style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: const Text('End demo session'),
           ),
         ],
       ),

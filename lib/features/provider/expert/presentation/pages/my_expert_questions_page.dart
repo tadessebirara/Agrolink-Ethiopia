@@ -1,28 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../data/demo_expert_questions.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/features/agent/theme/agent_colors.dart';
 import '../../models/expert_question.dart';
+import 'package:mobile_app/features/provider/expert/presentation/providers/expert_question_provider.dart';
 import '../widgets/expert_question_card.dart';
 import 'expert_question_details_page.dart';
 
-class MyExpertQuestionsPage extends StatefulWidget {
-  const MyExpertQuestionsPage({super.key});
+class MyExpertQuestionsPage extends ConsumerStatefulWidget {
+  final Set<String>? assistedFarmerIds;
+
+  const MyExpertQuestionsPage({super.key, this.assistedFarmerIds});
 
   @override
-  State<MyExpertQuestionsPage> createState() => _MyExpertQuestionsPageState();
+  ConsumerState<MyExpertQuestionsPage> createState() =>
+      _MyExpertQuestionsPageState();
 }
 
-class _MyExpertQuestionsPageState extends State<MyExpertQuestionsPage> {
-  static const String _demoFarmerId = 'farmer-001';
-
+class _MyExpertQuestionsPageState extends ConsumerState<MyExpertQuestionsPage> {
   ExpertQuestionStatus? _selectedStatus;
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
 
   List<ExpertQuestion> get _farmerQuestions {
-    return DemoExpertQuestions.getByFarmer(_demoFarmerId);
+    final user = ref.read(currentUserProvider);
+    if (user == null) return const [];
+    return ref.watch(expertQuestionsProvider).where((question) {
+      if (user.role.isExpert) return question.expertId == user.id;
+      if (user.role.isAgent && widget.assistedFarmerIds != null) {
+        return widget.assistedFarmerIds!.contains(question.farmerId);
+      }
+      return question.farmerId == user.id;
+    }).toList();
   }
 
   List<ExpertQuestion> get _filteredQuestions {
@@ -49,11 +61,21 @@ class _MyExpertQuestionsPageState extends State<MyExpertQuestionsPage> {
   @override
   Widget build(BuildContext context) {
     final questions = _filteredQuestions;
+    final isExpert = ref.watch(currentUserProvider)?.role.isExpert ?? false;
+    final isAgent =
+        ref.watch(currentUserProvider)?.role.isAgent == true &&
+        widget.assistedFarmerIds != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isAgent ? AgentColors.background : AppColors.background,
       appBar: AppBar(
-        title: const Text('My Questions'),
+        title: Text(
+          isExpert
+              ? 'Question inbox'
+              : isAgent
+              ? 'Farmer questions'
+              : 'My Questions',
+        ),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -228,12 +250,13 @@ class _MyExpertQuestionsPageState extends State<MyExpertQuestionsPage> {
     );
   }
 
-  void _openQuestionDetails(ExpertQuestion question) {
-    Navigator.push(
+  Future<void> _openQuestionDetails(ExpertQuestion question) async {
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
         builder: (context) => ExpertQuestionDetailsPage(question: question),
       ),
     );
+    if (mounted) setState(() {});
   }
 }

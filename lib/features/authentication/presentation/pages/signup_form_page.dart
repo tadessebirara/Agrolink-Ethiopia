@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/models/user_role.dart';
-import '../../../../shared/widgets/primary_button.dart';
-import '../../../../features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/models/user_role.dart';
+import 'package:mobile_app/core/widgets/primary_button.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SignupFormPage extends ConsumerStatefulWidget {
@@ -193,18 +193,22 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
   Future<void> _createAccount() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if ((widget.selectedRole == UserRole.farmer || widget.selectedRole == UserRole.agent) &&
+    if ((widget.selectedRole == UserRole.farmer ||
+            widget.selectedRole == UserRole.agent) &&
         _selectedInterests.isEmpty) {
       _showError('Please select at least one interest/specialization.');
       return;
     }
 
-    if (widget.selectedRole == UserRole.expert && _selectedSpecializations.isEmpty) {
+    if (widget.selectedRole == UserRole.expert &&
+        _selectedSpecializations.isEmpty) {
       _showError('Please select at least one specialization.');
       return;
     }
 
-    if ((widget.selectedRole == UserRole.supplier || widget.selectedRole == UserRole.trader || widget.selectedRole == UserRole.buyer) &&
+    if ((widget.selectedRole == UserRole.supplier ||
+            widget.selectedRole == UserRole.trader ||
+            widget.selectedRole == UserRole.buyer) &&
         _selectedCategories.isEmpty) {
       _showError('Please select at least one product category.');
       return;
@@ -244,6 +248,10 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
     final currentUser = ref.read(authProvider).currentUser;
     if (currentUser != null) {
       _showSuccessAndNavigate();
+    } else {
+      _showError(
+        'Could not create the demo account. Check your details and try again.',
+      );
     }
   }
 
@@ -253,7 +261,9 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
         content: Text(message),
         backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radius12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radius12),
+        ),
       ),
     );
   }
@@ -306,7 +316,9 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
             suffixIcon: IconButton(
               onPressed: onToggle,
               icon: Icon(
-                obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                obscureText
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
               ),
             ),
           ),
@@ -337,10 +349,7 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
         const SizedBox(height: AppDimensions.spacing4),
         Text(
           subtitle,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-          ),
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppDimensions.spacing12),
         Wrap(
@@ -358,9 +367,7 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
                 color: isSelected ? color : AppColors.textPrimary,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
-              side: BorderSide(
-                color: isSelected ? color : AppColors.border,
-              ),
+              side: BorderSide(color: isSelected ? color : AppColors.border),
               onSelected: (value) {
                 HapticFeedback.selectionClick();
                 setState(() {
@@ -391,7 +398,10 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -557,8 +567,8 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
                     title: role == UserRole.supplier
                         ? 'Product Categories You Supply'
                         : role == UserRole.trader
-                            ? 'Trading Categories'
-                            : 'Categories You Buy',
+                        ? 'Trading Categories'
+                        : 'Categories You Buy',
                     subtitle: 'Select all relevant categories',
                     options: _categories,
                     selected: _selectedCategories,
@@ -578,7 +588,8 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
                   hint: 'Create a strong password',
                   controller: _passwordController,
                   obscureText: _obscurePassword,
-                  onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
+                  onToggle: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please create a password.';
@@ -597,7 +608,9 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
                   hint: 'Re-enter your password',
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
-                  onToggle: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                  onToggle: () => setState(
+                    () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please confirm your password.';
@@ -731,10 +744,7 @@ class _SuccessBottomSheet extends StatefulWidget {
   final UserRole role;
   final VoidCallback onContinue;
 
-  const _SuccessBottomSheet({
-    required this.role,
-    required this.onContinue,
-  });
+  const _SuccessBottomSheet({required this.role, required this.onContinue});
 
   @override
   State<_SuccessBottomSheet> createState() => _SuccessBottomSheetState();

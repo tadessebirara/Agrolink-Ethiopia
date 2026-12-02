@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../shared/widgets/primary_button.dart';
-import '../../data/demo_expert_questions.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_dimensions.dart';
+import 'package:mobile_app/core/widgets/primary_button.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/features/provider/expert/presentation/providers/expert_question_provider.dart';
 import '../../models/agricultural_expert.dart';
 import '../../models/expert_question.dart';
+import 'package:mobile_app/features/agent/farmers/models/agent_farmer.dart';
+import 'package:mobile_app/features/agent/theme/agent_colors.dart';
 
-class ExpertQuestionPage extends StatefulWidget {
+class ExpertQuestionPage extends ConsumerStatefulWidget {
   final Expert expert;
+  final AgentFarmer? assistedFarmer;
 
-  const ExpertQuestionPage({super.key, required this.expert});
+  const ExpertQuestionPage({
+    super.key,
+    required this.expert,
+    this.assistedFarmer,
+  });
 
   @override
-  State<ExpertQuestionPage> createState() => _ExpertQuestionPageState();
+  ConsumerState<ExpertQuestionPage> createState() => _ExpertQuestionPageState();
 }
 
-class _ExpertQuestionPageState extends State<ExpertQuestionPage>
+class _ExpertQuestionPageState extends ConsumerState<ExpertQuestionPage>
     with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _subjectController = TextEditingController();
@@ -27,13 +36,18 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
   String _selectedIssueType = 'Crop Production';
   bool _isLoading = false;
   bool _hasDraft = false;
+  bool _farmerConsent = false;
   late AnimationController _fadeController;
   late AnimationController _slideController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
   static const List<_IssueTypeData> _issueTypes = [
-    _IssueTypeData('Crop Production', Icons.agriculture_outlined, AppColors.primary),
+    _IssueTypeData(
+      'Crop Production',
+      Icons.agriculture_outlined,
+      AppColors.primary,
+    ),
     _IssueTypeData('Plant Disease', Icons.healing_outlined, Colors.red),
     _IssueTypeData('Pest Problem', Icons.bug_report_outlined, Colors.orange),
     _IssueTypeData('Soil Problem', Icons.landscape_outlined, Colors.brown),
@@ -57,13 +71,10 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
       parent: _fadeController,
       curve: Curves.easeOutCubic,
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
+        );
 
     _subjectController.addListener(_onTextChanged);
     _descriptionController.addListener(_onTextChanged);
@@ -85,7 +96,8 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
   }
 
   void _onTextChanged() {
-    final hasDraft = _subjectController.text.isNotEmpty ||
+    final hasDraft =
+        _subjectController.text.isNotEmpty ||
         _descriptionController.text.isNotEmpty;
     if (hasDraft != _hasDraft) {
       setState(() => _hasDraft = hasDraft);
@@ -98,6 +110,21 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
       return;
     }
 
+    final actor = ref.read(currentUserProvider);
+    final assisted = actor?.role.isAgent == true ? widget.assistedFarmer : null;
+    final canSubmit =
+        actor != null &&
+        (actor.role.isFarmer ||
+            (actor.role.isAgent && assisted != null && _farmerConsent));
+    if (!canSubmit) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Choose an assigned farmer and record their approval.'),
+        ),
+      );
+      return;
+    }
+
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
 
@@ -107,7 +134,7 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
 
     final question = ExpertQuestion(
       id: 'question-${DateTime.now().microsecondsSinceEpoch}',
-      farmerId: 'farmer-001',
+      farmerId: assisted?.id ?? actor.id,
       expertId: widget.expert.id,
       expertName: widget.expert.fullName,
       subject: _subjectController.text.trim(),
@@ -115,9 +142,11 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
       issueType: _selectedIssueType,
       status: ExpertQuestionStatus.pending,
       createdAt: DateTime.now(),
+      assistedByAgentId: assisted == null ? null : actor.id,
+      farmerApprovalAt: assisted == null ? null : DateTime.now(),
     );
 
-    DemoExpertQuestions.questions.insert(0, question);
+    ref.read(expertQuestionsProvider.notifier).add(question);
 
     setState(() => _isLoading = false);
 
@@ -157,7 +186,9 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
     final textTheme = theme.textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: widget.assistedFarmer == null
+          ? AppColors.background
+          : AgentColors.background,
       appBar: AppBar(
         title: const Text('Ask an Expert'),
         backgroundColor: AppColors.surface,
@@ -223,7 +254,9 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
                   SliverToBoxAdapter(child: _buildDescriptionField(textTheme)),
                   SliverToBoxAdapter(child: _buildSubmitSection(textTheme)),
                   SliverPadding(
-                    padding: const EdgeInsets.only(bottom: AppDimensions.spacing32),
+                    padding: const EdgeInsets.only(
+                      bottom: AppDimensions.spacing32,
+                    ),
                     sliver: const SliverToBoxAdapter(child: SizedBox()),
                   ),
                 ],
@@ -265,11 +298,12 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
                           width: 60,
                           height: 60,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Icon(
-                            Icons.person_outline,
-                            size: 30,
-                            color: AppColors.primary,
-                          ),
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                                Icons.person_outline,
+                                size: 30,
+                                color: AppColors.primary,
+                              ),
                         ),
                       )
                     : const Icon(
@@ -357,7 +391,9 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
                         color: widget.expert.isAvailable
                             ? AppColors.success.withValues(alpha: 0.15)
                             : AppColors.textSecondary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radius8,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -640,12 +676,32 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
       ),
       child: Column(
         children: [
+          if (widget.assistedFarmer != null)
+            Card(
+              child: CheckboxListTile(
+                value: _farmerConsent,
+                onChanged: _isLoading
+                    ? null
+                    : (value) =>
+                          setState(() => _farmerConsent = value ?? false),
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  '${widget.assistedFarmer!.fullName} approved this question',
+                ),
+                subtitle: const Text(
+                  'You are submitting this question as the assigned agent.',
+                ),
+              ),
+            ),
           PrimaryButton(
             label: 'Submit Question',
             icon: Icons.send_outlined,
             isExpanded: true,
             isLoading: _isLoading,
-            onPressed: _isLoading ? null : _submitQuestion,
+            onPressed:
+                _isLoading || (widget.assistedFarmer != null && !_farmerConsent)
+                ? null
+                : _submitQuestion,
           ),
           const SizedBox(height: AppDimensions.spacing16),
           Container(
@@ -653,18 +709,12 @@ class _ExpertQuestionPageState extends State<ExpertQuestionPage>
             decoration: BoxDecoration(
               color: AppColors.info.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(AppDimensions.radius12),
-              border: Border.all(
-                color: AppColors.info.withValues(alpha: 0.2),
-              ),
+              border: Border.all(color: AppColors.info.withValues(alpha: 0.2)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 18,
-                  color: AppColors.info,
-                ),
+                Icon(Icons.info_outline, size: 18, color: AppColors.info),
                 const SizedBox(width: AppDimensions.spacing8),
                 Expanded(
                   child: Column(
@@ -783,7 +833,10 @@ class _SuccessBottomSheetState extends State<_SuccessBottomSheet>
               height: 80,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.success, AppColors.success.withValues(alpha: 0.7)],
+                  colors: [
+                    AppColors.success,
+                    AppColors.success.withValues(alpha: 0.7),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -833,9 +886,13 @@ class _SuccessBottomSheetState extends State<_SuccessBottomSheet>
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacing12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDimensions.spacing12,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radius12,
+                      ),
                     ),
                   ),
                   child: const Text('Continue Asking'),
@@ -846,9 +903,13 @@ class _SuccessBottomSheetState extends State<_SuccessBottomSheet>
                 child: ElevatedButton(
                   onPressed: widget.onNavigateToQuestions,
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacing12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDimensions.spacing12,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radius12,
+                      ),
                     ),
                   ),
                   child: const Text('View My Questions'),

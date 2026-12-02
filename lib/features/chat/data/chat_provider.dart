@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile_app/models/user.dart';
 
 import '../models/chat_message.dart';
-import '../../../shared/data/demo_users.dart';
 
 class ChatState {
   final List<Conversation> conversations;
@@ -56,7 +56,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
           senderName: 'Dr. Abebe Mekonnen',
           senderRole: 'Expert',
           type: MessageType.text,
-          content: 'I\'ve reviewed your question about maize yellowing. It could be nitrogen deficiency. Apply 50kg Urea per hectare at knee-high stage.',
+          content:
+              'I\'ve reviewed your question about maize yellowing. It could be nitrogen deficiency. Apply 50kg Urea per hectare at knee-high stage.',
           timestamp: now.subtract(const Duration(minutes: 15)),
           isRead: false,
         ),
@@ -76,7 +77,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
           senderName: 'Tadesse Mengistu',
           senderRole: 'Supplier',
           type: MessageType.text,
-          content: 'Your order for 50kg Urea fertilizer has been confirmed. Delivery scheduled for tomorrow morning.',
+          content:
+              'Your order for 50kg Urea fertilizer has been confirmed. Delivery scheduled for tomorrow morning.',
           timestamp: now.subtract(const Duration(hours: 2)),
           isRead: false,
         ),
@@ -116,7 +118,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
           senderName: 'Samuel Bekele',
           senderRole: 'Agent',
           type: MessageType.text,
-          content: 'I\'ll visit your farm this Friday at 10 AM to assess the soil. Please be available.',
+          content:
+              'I\'ll visit your farm this Friday at 10 AM to assess the soil. Please be available.',
           timestamp: now.subtract(const Duration(days: 1)),
           isRead: true,
         ),
@@ -136,7 +139,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
           senderName: 'Meron Getachew',
           senderRole: 'Buyer',
           type: MessageType.text,
-          content: 'We\'re looking for 5 tons of maize for our processing plant. What\'s your availability and price?',
+          content:
+              'We\'re looking for 5 tons of maize for our processing plant. What\'s your availability and price?',
           timestamp: now.subtract(const Duration(days: 3)),
           isRead: true,
         ),
@@ -170,38 +174,43 @@ class ChatNotifier extends StateNotifier<ChatState> {
       replyToMessageId: replyToMessageId,
     );
 
-    final conversationIndex = state.conversations.indexWhere((c) => c.id == conversationId);
+    final conversationIndex = state.conversations.indexWhere(
+      (c) => c.id == conversationId,
+    );
     if (conversationIndex == -1) return;
 
     final conversation = state.conversations[conversationIndex];
-    final updatedMessages = List<ChatMessage>.from(state.messages[conversationId] ?? [])
-      ..add(message);
+    final updatedMessages = List<ChatMessage>.from(
+      state.messages[conversationId] ?? [],
+    )..add(message);
 
     final updatedConversation = conversation.copyWith(
       lastMessage: message,
       updatedAt: DateTime.now(),
-      unreadCount: conversation.unreadCount + (message.senderId == senderId ? 0 : 1),
+      unreadCount:
+          conversation.unreadCount + (message.senderId == senderId ? 0 : 1),
     );
 
     state = state.copyWith(
       conversations: [
         ...state.conversations..[conversationIndex] = updatedConversation,
       ],
-      messages: {
-        ...state.messages,
-        conversationId: updatedMessages,
-      },
+      messages: {...state.messages, conversationId: updatedMessages},
     );
   }
 
   Future<void> markAsRead(String conversationId, String currentUserId) async {
-    final conversationIndex = state.conversations.indexWhere((c) => c.id == conversationId);
+    final conversationIndex = state.conversations.indexWhere(
+      (c) => c.id == conversationId,
+    );
     if (conversationIndex == -1) return;
 
     final conversation = state.conversations[conversationIndex];
     if (conversation.unreadCount == 0) return;
 
-    final messages = List<ChatMessage>.from(state.messages[conversationId] ?? []);
+    final messages = List<ChatMessage>.from(
+      state.messages[conversationId] ?? [],
+    );
     for (int i = 0; i < messages.length; i++) {
       if (messages[i].senderId != currentUserId && !messages[i].isRead) {
         messages[i] = messages[i].copyWith(isRead: true);
@@ -217,27 +226,25 @@ class ChatNotifier extends StateNotifier<ChatState> {
       conversations: [
         ...state.conversations..[conversationIndex] = updatedConversation,
       ],
-      messages: {
-        ...state.messages,
-        conversationId: messages,
-      },
+      messages: {...state.messages, conversationId: messages},
     );
   }
 
   Future<void> startConversation({
-    required String currentUserId,
-    required String otherUserId,
+    required User currentUser,
+    required User otherUser,
   }) async {
-    final currentUser = DemoUsers.getById(currentUserId);
-    final otherUser = DemoUsers.getById(otherUserId);
-
-    if (currentUser == null || otherUser == null) return;
+    if (currentUser.id == otherUser.id) return;
+    final currentUserId = currentUser.id;
+    final otherUserId = otherUser.id;
 
     // Check if conversation already exists
-    final existingIndex = state.conversations.indexWhere((c) =>
-        c.participantIds.contains(currentUserId) &&
-        c.participantIds.contains(otherUserId) &&
-        !c.isGroup);
+    final existingIndex = state.conversations.indexWhere(
+      (c) =>
+          c.participantIds.contains(currentUserId) &&
+          c.participantIds.contains(otherUserId) &&
+          !c.isGroup,
+    );
 
     if (existingIndex != -1) {
       // Move to top

@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../data/auth_provider.dart';
+import 'role_selection_page.dart';
 import '../../../home/presentation/pages/role_based_main_page.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _obscure = true;
@@ -34,7 +35,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _handleLogin() async {
-    final auth = context.read<AuthProvider>();
+    final auth = ref.read(authProvider.notifier);
     final ok = await auth.login(_emailCtrl.text.trim(), _passCtrl.text);
 
     if (!mounted) return;
@@ -56,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.watch<AuthProvider>().isLoading;
+    final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -81,6 +82,23 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 'Login to continue',
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  'Demo mode · Use a demo account below. No real orders or payments are processed.',
+                  style: TextStyle(
+                    color: AppColors.primaryDark,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
               ),
               const SizedBox(height: 32),
               CustomTextField(
@@ -157,6 +175,18 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
               ),
+              const SizedBox(height: 18),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RoleSelectionPage(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: const Text('Create a demo account'),
+                ),
+              ),
             ],
           ),
         ),
@@ -177,7 +207,7 @@ class _DemoChip extends StatelessWidget {
     return ActionChip(
       label: Text(label),
       onPressed: () => onTap(email),
-      backgroundColor: AppColors.primary.withOpacity(0.1),
+      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
       labelStyle: const TextStyle(
         color: AppColors.primary,
         fontWeight: FontWeight.w600,

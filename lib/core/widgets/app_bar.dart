@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
-import '../../../shared/models/user.dart';
-import '../../../shared/models/user_role.dart';
-import '../../../features/authentication/data/auth_provider.dart';
+import 'package:mobile_app/models/user.dart';
+import 'package:mobile_app/models/user_role.dart';
+import 'package:mobile_app/features/authentication/data/auth_provider.dart';
 
 class FarmerAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final String title;
@@ -127,16 +127,18 @@ class _AccountMenuButtonState extends State<_AccountMenuButton> {
         _menuItem('profile', Icons.person_outline, 'My Profile'),
         if (isFarmer)
           _menuItem('farm', Icons.agriculture_outlined, 'Farm Information'),
-        if (isAgent)
-          _menuItem('farmers', Icons.people_outline, 'My Farmers'),
+        if (isAgent) _menuItem('farmers', Icons.people_outline, 'My Farmers'),
         if (isSupplier)
           _menuItem('inventory', Icons.inventory_2_outlined, 'Inventory'),
         if (isTrader)
           _menuItem('trades', Icons.swap_horiz_outlined, 'My Trades'),
         if (isExpert)
-          _menuItem('consultations', Icons.video_call_outlined, 'Consultations'),
-        if (isBuyer)
-          _menuItem('orders', Icons.receipt_outlined, 'My Orders'),
+          _menuItem(
+            'consultations',
+            Icons.video_call_outlined,
+            'Consultations',
+          ),
+        if (isBuyer) _menuItem('orders', Icons.receipt_outlined, 'My Orders'),
         _menuItem(
           'notifications',
           Icons.notifications_outlined,
@@ -202,10 +204,7 @@ class _AccountMenuButtonState extends State<_AccountMenuButton> {
             ? NetworkImage(user!.profileImageUrl!)
             : null,
         child: user?.profileImageUrl == null
-            ? Icon(
-                user?.role.icon ?? Icons.person_outline,
-                color: widget.color,
-              )
+            ? Icon(user?.role.icon ?? Icons.person_outline, color: widget.color)
             : null,
       ),
     );

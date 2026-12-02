@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../data/demo_experts.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/features/provider/expert/presentation/providers/expert_provider.dart';
 import '../../models/agricultural_expert.dart';
 import '../../models/expert_specialization.dart';
 import '../widgets/expert_card.dart';
 import '../widgets/expert_specialization_card.dart';
-import '../../../../shared/widgets/demo_banner.dart';
 import 'expert_details_page.dart';
+import 'package:mobile_app/features/agent/farmers/models/agent_farmer.dart';
+import 'package:mobile_app/features/agent/theme/agent_colors.dart';
 
-class ExpertsPage extends StatefulWidget {
-  const ExpertsPage({super.key});
+class ExpertsPage extends ConsumerStatefulWidget {
+  final AgentFarmer? assistedFarmer;
+
+  const ExpertsPage({super.key, this.assistedFarmer});
 
   @override
-  State<ExpertsPage> createState() => _ExpertsPageState();
+  ConsumerState<ExpertsPage> createState() => _ExpertsPageState();
 }
 
-class _ExpertsPageState extends State<ExpertsPage> {
+class _ExpertsPageState extends ConsumerState<ExpertsPage> {
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
   ExpertSpecialization? _selectedSpecialization;
 
-  List<Expert> get _allExperts => DemoExperts.getAvailableExperts();
+  List<Expert> _allExperts = [];
 
   List<Expert> get _filteredExperts {
     return _allExperts.where((expert) {
@@ -54,7 +58,10 @@ class _ExpertsPageState extends State<ExpertsPage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ExpertDetailsPage(expert: expert),
+        builder: (context) => ExpertDetailsPage(
+          expert: expert,
+          assistedFarmer: widget.assistedFarmer,
+        ),
       ),
     );
   }
@@ -69,10 +76,34 @@ class _ExpertsPageState extends State<ExpertsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final expertsState = ref.watch(expertsProvider);
+    if (expertsState.isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (expertsState.hasError) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Could not load the expert directory.'),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => ref.invalidate(expertsProvider),
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    _allExperts = expertsState.asData?.value ?? const [];
     final experts = _filteredExperts;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: widget.assistedFarmer == null
+          ? AppColors.background
+          : AgentColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -135,8 +166,6 @@ class _ExpertsPageState extends State<ExpertsPage> {
             'Find professional support for your agricultural needs.',
             style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
-          const SizedBox(height: 12),
-          const DemoBanner(),
         ],
       ),
     );

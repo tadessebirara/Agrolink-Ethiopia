@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
 import '../../data/demo_suppliers.dart';
 import '../../models/supplier_category.dart';
 import '../widgets/supplier_category_card.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/services/agri_images.dart';
-import '../../../../shared/widgets/agri_image.dart';
+import 'package:mobile_app/core/constants/app_colors.dart';
+import 'package:mobile_app/core/services/agri_images.dart';
+import 'package:mobile_app/core/widgets/agri_image.dart';
 import '../../models/farmer_product.dart';
 import '../../models/product_category.dart';
 
