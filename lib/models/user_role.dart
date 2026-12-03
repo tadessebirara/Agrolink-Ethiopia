@@ -35,7 +35,7 @@ enum UserRole {
       case UserRole.agent:
         return const Color(0xFF238C91);
       case UserRole.supplier:
-        return const Color(0xFFE69A24);
+        return const Color(0xFFF0D43A);
       case UserRole.trader:
         return const Color(0xFFB87942);
       case UserRole.expert:

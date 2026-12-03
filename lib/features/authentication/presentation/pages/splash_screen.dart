@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
 import 'package:mobile_app/core/constants/app_colors.dart';
+
 import 'login_page.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -197,9 +197,9 @@ class _SplashScreenState extends State<SplashScreen>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFFF2FFF3),
-                    Color(0xFFFFFCF0),
-                    Color(0xFFEAF7EF),
+                    Color(0xFFF1F7EF),
+                    Color(0xFFFFFBE7),
+                    AppColors.softMint,
                   ],
                 ),
               ),

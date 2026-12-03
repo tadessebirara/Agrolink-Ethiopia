@@ -173,7 +173,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
     final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEAF0EB),
+      backgroundColor: AppColors.canvasColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -195,7 +195,7 @@ class _LoginPageState extends ConsumerState<LoginPage>
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: const Color(0xFFDDE7DF)),
+                        border: Border.all(color: AppColors.border),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x1A193326),

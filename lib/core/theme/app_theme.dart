@@ -15,6 +15,8 @@ class AppTheme {
         surface: AppColors.surface,
         primary: AppColors.primary,
         onPrimary: Colors.white,
+        secondary: AppColors.accent,
+        onSecondary: AppColors.primaryDark,
         error: AppColors.error,
       ),
       scaffoldBackgroundColor: AppColors.background,
@@ -38,7 +40,7 @@ class AppTheme {
         height: 76,
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.primaryLight,
+        indicatorColor: AppColors.harvest,
         elevation: 8,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {

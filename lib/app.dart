@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/constants/app_colors.dart';
 import 'core/constants/app_strings.dart';
 import 'core/localization/app_localizations.dart';
 import 'core/localization/language_provider.dart';
@@ -31,7 +32,7 @@ class _AgroLinkAppRoot extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) {
         return ColoredBox(
-          color: const Color(0xFFEAF0EB),
+          color: AppColors.canvasColor,
           child: child ?? const SizedBox.shrink(),
         );
       },

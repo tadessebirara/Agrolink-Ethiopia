@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 class AgentColors {
   AgentColors._();
 
-  static const background = Color(0xFFF0F5F0);
+  static const background = Color(0xFFF1F6EF);
   static const surface = Color(0xFFFFFFFF);
-  static const outline = Color(0xFFDCE8DE);
+  static const outline = Color(0xFFDDE8DD);
 
-  static const heroStart = Color(0xFF2D8050);
-  static const heroEnd = Color(0xFF185E3B);
+  static const heroStart = Color(0xFF08783B);
+  static const heroEnd = Color(0xFF07532C);
 
-  static const mint = Color(0xFFE4F2E8);
+  static const mint = Color(0xFFDDEEDC);
   static const teal = Color(0xFFE4F2F0);
   static const amber = Color(0xFFFFF2D9);
   static const blue = Color(0xFFE9F0FA);
