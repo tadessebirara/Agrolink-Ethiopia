@@ -53,6 +53,13 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
         .where((farmer) => farmer.supportStatus != 'Active')
         .length;
     final firstName = user?.fullName.trim().split(' ').first ?? 'Agent';
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compactTasks = screenWidth < 400;
+    final taskColumns = screenWidth >= 700
+        ? 3
+        : compactTasks
+        ? 1
+        : 2;
 
     return Scaffold(
       backgroundColor: AgentColors.background,
@@ -181,10 +188,10 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
             ),
             const SizedBox(height: 12),
             GridView.count(
-              crossAxisCount: 2,
+              crossAxisCount: taskColumns,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              childAspectRatio: 1,
+              childAspectRatio: compactTasks ? 3.2 : 1.05,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [
@@ -194,6 +201,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Review and update farm details',
                   tint: AgentColors.mint,
                   accent: AppColors.primary,
+                  compact: compactTasks,
                   onTap: () => _open(const AgentFarmersPage()),
                 ),
                 _TaskTile(
@@ -202,6 +210,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Publish a farmer’s harvest',
                   tint: AgentColors.teal,
                   accent: const Color(0xFF25847D),
+                  compact: compactTasks,
                   onTap: () => _open(const AssistListingPage()),
                 ),
                 _TaskTile(
@@ -210,6 +219,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Request a product for a farmer',
                   tint: AgentColors.amber,
                   accent: const Color(0xFFAD741A),
+                  compact: compactTasks,
                   onTap: () => _open(const AgentMarketRequestPage()),
                 ),
                 _TaskTile(
@@ -218,6 +228,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Browse seeds, tools, and supplies',
                   tint: AgentColors.earth,
                   accent: const Color(0xFF9B6840),
+                  compact: compactTasks,
                   onTap: () => _open(const SuppliersPage(agentWorkspace: true)),
                 ),
                 _TaskTile(
@@ -226,6 +237,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Get advice with farmer approval',
                   tint: AgentColors.violet,
                   accent: const Color(0xFF7656A5),
+                  compact: compactTasks,
                   onTap: _chooseFarmerForExpert,
                 ),
                 _TaskTile(
@@ -234,6 +246,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Follow up on farmer requests',
                   tint: AgentColors.blue,
                   accent: const Color(0xFF3C6FA4),
+                  compact: compactTasks,
                   onTap: () => _open(
                     const MarketplaceOrdersPage(view: OrdersView.agent),
                   ),
@@ -244,6 +257,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Check replies from experts',
                   tint: AgentColors.teal,
                   accent: const Color(0xFF25847D),
+                  compact: compactTasks,
                   onTap: () => _open(
                     MyExpertQuestionsPage(
                       assistedFarmerIds: _assignedFarmerIds,
@@ -256,6 +270,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Track expert appointments',
                   tint: AgentColors.violet,
                   accent: const Color(0xFF7656A5),
+                  compact: compactTasks,
                   onTap: () => _open(
                     MyConsultationsPage(assistedFarmerIds: _assignedFarmerIds),
                   ),
@@ -266,6 +281,7 @@ class _AgentHomePageState extends ConsumerState<AgentHomePage> {
                   subtitle: 'Contact your connections',
                   tint: AgentColors.blue,
                   accent: const Color(0xFF3C6FA4),
+                  compact: compactTasks,
                   onTap: () => _open(const MessagesPage()),
                 ),
               ],
@@ -340,6 +356,7 @@ class _TaskTile extends StatelessWidget {
   final String subtitle;
   final Color tint;
   final Color accent;
+  final bool compact;
   final VoidCallback onTap;
 
   const _TaskTile({
@@ -348,6 +365,7 @@ class _TaskTile extends StatelessWidget {
     required this.subtitle,
     required this.tint,
     required this.accent,
+    this.compact = false,
     required this.onTap,
   });
 
@@ -358,32 +376,56 @@ class _TaskTile extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: tint,
-                borderRadius: BorderRadius.circular(14),
+        padding: EdgeInsets.all(compact ? 10 : 14),
+        child: compact
+            ? Row(
+                children: [
+                  _icon(),
+                  const SizedBox(width: 12),
+                  Expanded(child: _labels(context)),
+                  const Icon(Icons.chevron_right_rounded, size: 20),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _icon(),
+                  const SizedBox(height: 9),
+                  _labels(context),
+                ],
               ),
-              child: Icon(icon, color: accent, size: 23),
-            ),
-            const SizedBox(height: 9),
-            Text(label, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 3),
-            Text(
-              subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
       ),
     ),
+  );
+
+  Widget _icon() => Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: tint,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Icon(icon, color: accent, size: 23),
+  );
+
+  Widget _labels(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text(
+        label,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      const SizedBox(height: 3),
+      Text(
+        subtitle,
+        maxLines: compact ? 1 : 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
   );
 }

@@ -44,6 +44,8 @@ class ProductCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       product.category.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
@@ -52,6 +54,8 @@ class ProductCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       '${product.quantity} ${product.unit} available',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 5),
@@ -67,10 +71,12 @@ class ProductCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'ETB ${product.pricePerUnit.toStringAsFixed(0)} / ${product.unit}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.primaryDark,
                               fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                              fontSize: 12,
                             ),
                           ),
                         ),

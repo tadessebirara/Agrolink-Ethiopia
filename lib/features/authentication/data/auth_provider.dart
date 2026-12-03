@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:mobile_app/models/user.dart';
 import 'package:mobile_app/models/user_role.dart';
+
 import '../../../shared/data/demo_users.dart';
 
 class AuthProvider extends ChangeNotifier {
+  static final Map<String, User> _registeredUsers = <String, User>{};
+  static final Map<String, String> _registeredPasswords = <String, String>{};
+
   User? _user;
   bool _isLoading = false;
 
@@ -59,26 +62,22 @@ class AuthProvider extends ChangeNotifier {
       // Simulate network delay for demo authentication.
       await Future.delayed(const Duration(milliseconds: 600));
 
-      // Find the user in the existing demo data.
+      // Find the user in demo data or accounts created during this session.
       final matchingUsers = DemoUsers.users.where(
         (demoUser) => demoUser.email.trim().toLowerCase() == normalizedEmail,
       );
 
-      if (matchingUsers.isEmpty) {
-        return false;
+      if (matchingUsers.isNotEmpty) {
+        if (password != '1234') return false;
+        _user = matchingUsers.first;
+        return true;
       }
 
-      final authenticatedUser = matchingUsers.first;
+      final registeredUser = _registeredUsers[normalizedEmail];
+      if (registeredUser == null) return false;
+      if (_registeredPasswords[normalizedEmail] != password) return false;
 
-      // DEMO ONLY:
-      // The existing demo data does not provide a verified
-      // password field in the supplied authentication code.
-      // Therefore, this checks password length only.
-      //
-      // Replace this with backend credential verification
-      // before using real accounts in production.
-      _user = authenticatedUser;
-
+      _user = registeredUser;
       return true;
     } catch (error) {
       debugPrint('Demo login error: $error');
@@ -110,8 +109,9 @@ class AuthProvider extends ChangeNotifier {
 
     final normalizedEmail = email.trim().toLowerCase();
     if (DemoUsers.users.any(
-      (demoUser) => demoUser.email.toLowerCase() == normalizedEmail,
-    )) {
+          (demoUser) => demoUser.email.toLowerCase() == normalizedEmail,
+        ) ||
+        _registeredUsers.containsKey(normalizedEmail)) {
       return false;
     }
 
@@ -129,6 +129,9 @@ class AuthProvider extends ChangeNotifier {
         createdAt: DateTime.now(),
         roleSpecificData: Map<String, dynamic>.unmodifiable(roleSpecificData),
       );
+      // Register the user and password for future login validation.
+      _registeredUsers[normalizedEmail] = _user!;
+      _registeredPasswords[normalizedEmail] = password;
       return true;
     } finally {
       _isLoading = false;
@@ -203,6 +206,8 @@ class AuthProvider extends ChangeNotifier {
   void reset() {
     _user = null;
     _isLoading = false;
+    _registeredUsers.clear();
+    _registeredPasswords.clear();
     notifyListeners();
   }
 }

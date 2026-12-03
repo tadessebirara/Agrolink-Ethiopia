@@ -55,26 +55,62 @@ class ProviderHomePage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           children: [
-            Text(
-              'Hello${user == null ? '' : ', ${user.fullName.split(' ').first}'}',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: AppColors.textSecondary),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primaryDark, AppColors.primary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Hello${user == null ? '' : ', ${user.fullName.split(' ').first}'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Colors.white.withValues(alpha: .8),
+                              ),
+                        ),
+                      ),
+                      Icon(
+                        isExpert
+                            ? Icons.science_outlined
+                            : isSupplier
+                            ? Icons.storefront_outlined
+                            : Icons.local_shipping_outlined,
+                        color: Colors.white.withValues(alpha: .9),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.white.withValues(alpha: .9),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: const TextStyle(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            const SizedBox(height: 8),
+            const SizedBox(height: 20),
             if (isExpert)
               Row(
                 children: [
@@ -127,7 +163,7 @@ class ProviderHomePage extends ConsumerWidget {
                   ),
                 ],
               ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             Text(
               'Quick actions',
               style: Theme.of(context).textTheme.titleLarge,

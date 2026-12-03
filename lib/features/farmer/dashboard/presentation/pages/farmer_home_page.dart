@@ -56,6 +56,7 @@ class FarmerHomePage extends ConsumerWidget {
     final displayName = user?.fullName ?? farmer?.fullName ?? 'Farmer';
     final location = user?.location ?? farmer?.location ?? 'Ethiopia';
     final backgroundImageUrl = AgriImages.getWelcome(0);
+    final compact = MediaQuery.sizeOf(context).width < 400;
 
     return AgriBackgroundImage(
       imageUrl: backgroundImageUrl,
@@ -71,11 +72,12 @@ class FarmerHomePage extends ConsumerWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              UserRole.farmer.color.withValues(alpha: 0.9),
-              UserRole.farmer.color.withValues(alpha: 0.7),
+              AppColors.primaryDark.withValues(alpha: 0.76),
+              AppColors.primary.withValues(alpha: 0.62),
+              const Color(0xFF102F20).withValues(alpha: 0.84),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
           borderRadius: const BorderRadius.vertical(
             bottom: Radius.circular(AppDimensions.radius24),
@@ -117,40 +119,49 @@ class FarmerHomePage extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.spacing12,
-                    vertical: AppDimensions.spacing6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppDimensions.radius20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        color: Colors.white,
-                        size: 16,
+                if (!compact)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.spacing12,
+                      vertical: AppDimensions.spacing6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radius20,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        location.split(',').first,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          location.split(',').first,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
-            const SizedBox(height: AppDimensions.spacing20),
+            SizedBox(
+              height: compact
+                  ? AppDimensions.spacing12
+                  : AppDimensions.spacing20,
+            ),
             Container(
-              padding: const EdgeInsets.all(AppDimensions.spacing16),
+              padding: EdgeInsets.all(
+                compact ? AppDimensions.spacing12 : AppDimensions.spacing16,
+              ),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppDimensions.radius16),
@@ -192,6 +203,7 @@ class FarmerHomePage extends ConsumerWidget {
   }
 
   Widget _buildServicesGrid(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 400;
     final services = [
       _ServiceItem(
         icon: Icons.bug_report_outlined,
@@ -259,15 +271,19 @@ class FarmerHomePage extends ConsumerWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: MediaQuery.sizeOf(context).width >= 560 ? 4 : 2,
+              crossAxisCount: compact
+                  ? 1
+                  : MediaQuery.sizeOf(context).width >= 700
+                  ? 4
+                  : 2,
               mainAxisSpacing: AppDimensions.spacing12,
               crossAxisSpacing: AppDimensions.spacing12,
-              mainAxisExtent: 160,
+              mainAxisExtent: compact ? 88 : 192,
             ),
             itemCount: services.length,
             itemBuilder: (context, index) {
               final service = services[index];
-              return _buildServiceCard(context, service);
+              return _buildServiceCard(context, service, compact: compact);
             },
           ),
         ],
@@ -275,14 +291,20 @@ class FarmerHomePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildServiceCard(BuildContext context, _ServiceItem service) {
+  Widget _buildServiceCard(
+    BuildContext context,
+    _ServiceItem service, {
+    required bool compact,
+  }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: service.onTap,
         borderRadius: BorderRadius.circular(AppDimensions.radius16),
         child: Container(
-          padding: const EdgeInsets.all(AppDimensions.spacing16),
+          padding: EdgeInsets.all(
+            compact ? AppDimensions.spacing12 : AppDimensions.spacing16,
+          ),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppDimensions.radius16),
@@ -295,41 +317,71 @@ class FarmerHomePage extends ConsumerWidget {
               ),
             ],
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: service.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppDimensions.radius12),
+          child: compact
+              ? Row(
+                  children: [
+                    _serviceIcon(service, size: 44),
+                    const SizedBox(width: AppDimensions.spacing12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            service.title,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            service.subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _serviceIcon(service),
+                    const SizedBox(height: AppDimensions.spacing12),
+                    Text(
+                      service.title,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      service.subtitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Icon(service.icon, color: service.color, size: 26),
-              ),
-              const SizedBox(height: AppDimensions.spacing12),
-              Text(
-                service.title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                service.subtitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
+
+  Widget _serviceIcon(_ServiceItem service, {double size = 52}) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: service.color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppDimensions.radius12),
+    ),
+    child: Icon(service.icon, color: service.color, size: size * .5),
+  );
 
   Widget _buildMarketplaceSection(BuildContext context, WidgetRef ref) {
     final catalog = ref.watch(productProvider);

@@ -42,7 +42,14 @@ class FarmerAppBar extends ConsumerWidget implements PreferredSizeWidget {
             child: const Icon(Icons.eco_outlined, color: AppColors.primary),
           ),
           const SizedBox(width: AppDimensions.spacing12),
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
         ],
       ),
       actions: [

@@ -17,12 +17,23 @@ class WelcomeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      CircleAvatar(
-        backgroundColor: AppColors.primaryLight,
-        foregroundColor: AppColors.primary,
-        child: Text(
-          name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+      Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: .2),
+            width: 1.5,
+          ),
+        ),
+        child: CircleAvatar(
+          radius: 23,
+          backgroundColor: AppColors.primaryLight,
+          foregroundColor: AppColors.primaryDark,
+          child: Text(
+            name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
       ),
       const SizedBox(width: 12),
@@ -30,32 +41,63 @@ class WelcomeSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Welcome back,', style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              'WELCOME BACK',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: AppColors.primary,
+                letterSpacing: 1.15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             Text(
               name.trim().isEmpty ? 'AgroLink member' : name.trim(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.25,
+              ),
             ),
             if (location?.trim().isNotEmpty ?? false)
-              Text(
-                location!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.location_on_rounded,
+                    size: 13,
+                    color: AppColors.accent,
+                  ),
+                  const SizedBox(width: 2),
+                  Flexible(
+                    child: Text(
+                      location!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
           ],
         ),
       ),
       if (onNotificationsPressed != null)
-        IconButton(
-          tooltip: 'Notifications',
-          onPressed: onNotificationsPressed,
-          icon: const Icon(Icons.notifications_none_rounded),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: IconButton(
+            tooltip: 'Notifications',
+            onPressed: onNotificationsPressed,
+            icon: const Icon(
+              Icons.notifications_none_rounded,
+              color: AppColors.primaryDark,
+            ),
+          ),
         ),
     ],
   );

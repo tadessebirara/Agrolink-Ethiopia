@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 import 'package:mobile_app/core/constants/app_colors.dart';
 import 'package:mobile_app/core/constants/app_dimensions.dart';
-import 'package:mobile_app/models/user_role.dart';
 import 'package:mobile_app/core/widgets/primary_button.dart';
+import 'package:mobile_app/models/user_role.dart';
+
 import 'signup_form_page.dart';
 
 class RoleSelectionPage extends StatefulWidget {
-  const RoleSelectionPage({super.key});
+  final String? initialName;
+  final String? initialEmail;
+  final String? initialPassword;
+
+  const RoleSelectionPage({
+    super.key,
+    this.initialName,
+    this.initialEmail,
+    this.initialPassword,
+  });
 
   @override
   State<RoleSelectionPage> createState() => _RoleSelectionPageState();
@@ -151,7 +160,12 @@ class _RoleSelectionPageState extends State<RoleSelectionPage>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => SignupFormPage(selectedRole: _selectedRole!),
+        builder: (_) => SignupFormPage(
+          selectedRole: _selectedRole!,
+          initialName: widget.initialName,
+          initialEmail: widget.initialEmail,
+          initialPassword: widget.initialPassword,
+        ),
       ),
     );
   }

@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_app/core/constants/app_colors.dart';
 import 'package:mobile_app/core/constants/app_dimensions.dart';
-import 'package:mobile_app/models/user_role.dart';
 import 'package:mobile_app/core/widgets/primary_button.dart';
 import 'package:mobile_app/features/authentication/data/auth_provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile_app/models/user_role.dart';
 
 class SignupFormPage extends ConsumerStatefulWidget {
   final UserRole selectedRole;
+  final String? initialName;
+  final String? initialEmail;
+  final String? initialPassword;
 
-  const SignupFormPage({super.key, required this.selectedRole});
+  const SignupFormPage({
+    super.key,
+    required this.selectedRole,
+    this.initialName,
+    this.initialEmail,
+    this.initialPassword,
+  });
 
   @override
   ConsumerState<SignupFormPage> createState() => _SignupFormPageState();
@@ -43,6 +51,18 @@ class _SignupFormPageState extends ConsumerState<SignupFormPage> {
     _interests = _getInterestsForRole(widget.selectedRole);
     _specializations = _getSpecializationsForRole(widget.selectedRole);
     _categories = _getCategoriesForRole(widget.selectedRole);
+
+    // Set initial values if available
+    if (widget.initialName != null) {
+      _nameController.text = widget.initialName!;
+    }
+    if (widget.initialEmail != null) {
+      _emailController.text = widget.initialEmail!;
+    }
+    if (widget.initialPassword != null) {
+      _passwordController.text = widget.initialPassword!;
+      _confirmPasswordController.text = widget.initialPassword!;
+    }
   }
 
   @override
@@ -752,16 +772,16 @@ class _SuccessBottomSheet extends StatefulWidget {
 
 class _SuccessBottomSheetState extends State<_SuccessBottomSheet>
     with TickerProviderStateMixin {
-  late AnimationController _scaleController;
-  late AnimationController _checkController;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _checkAnimation;
+  late final AnimationController _scaleController;
+  late final AnimationController _checkController;
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _checkAnimation;
 
   @override
   void initState() {
     super.initState();
     _scaleController = AnimationController(
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 650),
       vsync: this,
     );
     _checkController = AnimationController(
