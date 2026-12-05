@@ -1,30 +1,33 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+
 import { prisma } from "./database/prisma.js";
-const app = express();
 import authRouter from "./modules/authentication/routes/auth.routes.js";
 
-// Security headers
-app.use(helmet());
+const app = express();
 
-// Browser-based frontend access.
-// Mobile native applications generally do not use browser CORS.
+// Environment configuration
 const allowedOrigin = process.env.WEB_ORIGIN;
 
+// 1. Security headers
+app.use(helmet());
+
+// 2. CORS configuration
 app.use(
   cors({
-    origin: allowedOrigin
-      ? [allowedOrigin]
-      : false,
-  })
+    origin: allowedOrigin ? [allowedOrigin] : false,
+  }),
 );
 
-
-// Read JSON request bodies
+// 3. Parse incoming JSON request bodies
+// This must come before API routes.
 app.use(express.json({ limit: "1mb" }));
 
-// Health-check endpoint
+// 4. Authentication routes
+app.use("/api/v1/auth", authRouter);
+
+// 5. General health check
 app.get("/api/v1/health", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -36,6 +39,7 @@ app.get("/api/v1/health", (_req, res) => {
   });
 });
 
+// 6. Database health check
 app.get("/api/v1/health/database", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
