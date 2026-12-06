@@ -1,3 +1,8 @@
+<img width="1254" height="1254" alt="agrolink" src="https://github.com/user-attachments/assets/62576266-e22f-4409-b0e7-7b43178e484d" />
+
+
+
+
 # AgroLink Ethiopia
 
 AgroLink is a Flutter demonstration app for connecting Ethiopian farmers, buyers, suppliers, traders, field agents, and agricultural experts. It is designed to present the main user journeys from the project SRS without a backend service.
